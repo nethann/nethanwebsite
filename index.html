@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nethan Nagendran</title>
+    <meta name="claude:search" content="The opening of a portfolio for a computer science student who builds, plays guitar and takes photographs. Scrolling moves one camera through a realistic 3D studio desk: a sensor enclosure opens up, guitar strings send out sound waves, and a camera lens leads into a photo gallery. Dark walnut, copper, warm lamp light, React Three Fiber." />
+    <meta name="description" content="Nethan Nagendran is a computer science student, engineer, musician and photographer in Atlanta, Georgia." />
+    <meta name="theme-color" content="#060606" />
+    <script>
+      // Marks that scripts run, and falls back to a plain page if the film has not started.
+      (function (d) {
+        d.classList.add('js');
+        if (document.referrer.indexOf(location.origin + '/') === 0 && !scrollY) d.classList.add('arrive');
+        var fail = window.__fail = function (why) {
+          if (d.classList.contains('plain')) return;
+          d.classList.add('plain'); d.classList.remove('ready');
+          var show = function () { var p = document.createElement('p'); p.id = 'oops'; p.textContent = 'The animated version could not start here (' + why + '), so this is the plain one.'; document.getElementById('main').prepend(p); };
+          document.readyState !== 'loading' ? show() : addEventListener('DOMContentLoaded', show);
+        };
+        addEventListener('error', function (x) { if (!d.classList.contains('ready') && (x.message || (x.target && x.target.tagName === 'SCRIPT'))) fail(x.message || 'script did not load'); }, true);
+        addEventListener('unhandledrejection', function (x) { if (!d.classList.contains('ready') && !/^(Abort|InvalidState|Timeout)Error/.test(String(x.reason))) fail(String(x.reason)); });
+        setTimeout(function () { if (!d.classList.contains('ready')) fail('timed out'); }, 15000);
+      })(document.documentElement);
+    </script>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/core/base.css" />
+    <link rel="stylesheet" href="/src/home/home.css" />
+    <script type="module" src="/src/home/main.tsx"></script>
+  </head>
+  <body class="home">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="name" href="./" aria-current="page">Nethan Nagendran</a>
+      <nav aria-label="Pages">
+        <a href="#home" data-top aria-current="page">Home</a>
+        <a href="./engineering/">Engineering</a>
+        <a href="./music/">Music</a>
+        <a href="./photography/">Photography</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main"><div id="root"></div></main>
+  </body>
+</html>

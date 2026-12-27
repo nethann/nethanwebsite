@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Music by Nethan Nagendran</title>
+    <meta name="claude:search" content="Music portfolio page set in a 3D recording studio. Visitors strum guitar strings, look at the equipment and play two recordings with live waveforms. Warm red light, italic serif type. Sound starts only on request." />
+    <meta name="description" content="Guitar performances, recordings, instruments and musical projects by Nethan Nagendran." />
+    <meta name="theme-color" content="#1a0805" />
+    <script>
+      // Marks that scripts run, and falls back to a plain page if the film has not started.
+      (function (d) {
+        d.classList.add('js');
+        if (document.referrer.indexOf(location.origin + '/') === 0 && !scrollY) d.classList.add('arrive');
+        var fail = window.__fail = function (why) {
+          if (d.classList.contains('plain')) return;
+          d.classList.add('plain'); d.classList.remove('ready');
+          var show = function () { var p = document.createElement('p'); p.id = 'oops'; p.textContent = 'The animated version could not start here (' + why + '), so this is the plain one.'; document.getElementById('main').prepend(p); };
+          document.readyState !== 'loading' ? show() : addEventListener('DOMContentLoaded', show);
+        };
+        addEventListener('error', function (x) { if (!d.classList.contains('ready') && (x.message || (x.target && x.target.tagName === 'SCRIPT'))) fail(x.message || 'script did not load'); }, true);
+        addEventListener('unhandledrejection', function (x) { if (!d.classList.contains('ready') && !/^(Abort|InvalidState|Timeout)Error/.test(String(x.reason))) fail(String(x.reason)); });
+        setTimeout(function () { if (!d.classList.contains('ready')) fail('timed out'); }, 15000);
+      })(document.documentElement);
+    </script>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/core/base.css" />
+    <link rel="stylesheet" href="/src/pages/music.css" />
+    <script type="module" src="/src/pages/music.js"></script>
+  </head>
+  <body class="music">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="name" href="../" >Nethan Nagendran</a>
+      <nav aria-label="Pages">
+        <a href="../engineering/" >Engineering</a>
+        <a href="../music/" aria-current="page">Music</a>
+        <a href="../photography/" >Photography</a>
+      </nav>
+    </header>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <main id="main">
+      <section data-scene="strings" style="height: 520vh">
+        <div class="pin" id="strum">
+          <h1 class="beat title">Music</h1>
+          <p class="beat lead">Six strings. Run your pointer across them.</p>
+          <button class="beat sound" id="sound" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Hear the strings</span></button>
+          <div class="beat year y1"><b>2017</b><p>Guitarist and worship leader in the morning band at United Church Atlanta, leading the communion songs.</p></div>
+          <div class="beat year y2"><b>2020</b><p>Lead guitarist at Atlanta Church of Christ Gwinnett, and singing and playing for the children’s ministry.</p></div>
+        </div>
+      </section>
+
+      <section data-scene="room" style="height: 760vh" aria-label="Instruments and equipment">
+        <div class="pin">
+          <h2 class="beat enter">The room<br />it happens in</h2>
+          <div class="beat kit"><h3>Taylor 224ce-K DLX</h3><p>The acoustic. Koa, with a cutaway.</p></div>
+          <div class="beat kit right"><h3>Fender Player Stratocaster</h3><p>Sunburst, and the guitar in the first recording below. A Martin LX1 completes the set of three.</p></div>
+          <div class="beat kit"><h3>Boss RC-600</h3><p>A six-track loop station. A Boss RC-1, a Vox V847 wah, a Joyo American Sound and a Sonicake reverb share the floor with it.</p></div>
+          <div class="beat kit right"><h3>Alesis V49</h3><p>Keyboard controller, forty-nine keys.</p></div>
+          <div class="beat kit"><h3>Shure SM58</h3><p>For vocals.</p></div>
+        </div>
+      </section>
+
+      <section data-scene="t1" class="track" style="height: 260vh" aria-labelledby="t1h">
+        <div class="pin" data-track="birds">
+          <video class="film" src="/film/birds.mp4" poster="/film/birds.jpg" playsinline preload="metadata" aria-label="Nethan playing Birds of a Feather on a sunburst Stratocaster"></video>
+          <div class="deck">
+            <h2 id="t1h">Birds of a Feather</h2>
+            <p>Cover on electric guitar</p>
+            <div class="ctl"><button class="play" type="button" aria-label="Play Birds of a Feather"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="a" d="M17 12 38 24 17 36Z"/><path class="b" d="M15 12h7v24h-7zM27 12h7v24h-7z"/></svg></button><canvas class="wave" tabindex="0" role="slider" aria-label="Position in Birds of a Feather" aria-valuemin="0"></canvas><time>0:00</time></div>
+          </div>
+        </div>
+      </section>
+      <section data-scene="t2" class="track flip" style="height: 260vh" aria-labelledby="t2h">
+        <div class="pin" data-track="bossa">
+          <video class="film" src="/film/bossa.mp4" poster="/film/bossa.jpg" playsinline preload="metadata" aria-label="Nethan playing a bossa nova jam on acoustic guitar"></video>
+          <div class="deck">
+            <h2 id="t2h">Bossa Nova Jam</h2>
+            <p>Jam on acoustic guitar</p>
+            <div class="ctl"><button class="play" type="button" aria-label="Play Bossa Nova Jam"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="a" d="M17 12 38 24 17 36Z"/><path class="b" d="M15 12h7v24h-7zM27 12h7v24h-7z"/></svg></button><canvas class="wave" tabindex="0" role="slider" aria-label="Position in Bossa Nova Jam" aria-valuemin="0"></canvas><time>0:00</time></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="keygen" aria-labelledby="kh">
+        <button id="key" type="button" aria-describedby="kh"><span id="note" aria-live="polite">Pick<br />a key</span></button>
+        <div>
+          <h2 id="kh">Random Key</h2>
+          <p>A desktop app that hands you a key to practice in each day, with a backing track to play over. Press the circle and this one will strum the chord.</p>
+          <a class="go" href="https://github.com/nethann/musicRandomKey"><span>Random Key on GitHub</span></a>
+        </div>
+      </section>
+
+      <section class="channels" aria-label="Channels">
+        <a href="https://www.youtube.com/channel/UCcjyzmhL8hoJEQhjNin3wdw">Nethan Journey</a>
+        <a href="https://www.youtube.com/channel/UCzhoMRmdkQLjr7O3PoddKPw">Worship Avenue</a>
+        <p>More performances on YouTube</p>
+      </section>
+
+      <section data-scene="next" style="height: 260vh">
+        <div class="pin">
+          <a class="beat onward" href="../photography/">Photography</a>
+          <a class="beat colophon" href="https://github.com/nethann">github.com/nethann</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

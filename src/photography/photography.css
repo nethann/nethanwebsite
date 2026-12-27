@@ -1,0 +1,99 @@
+/* The Floating Gallery. */
+@import '@fontsource-variable/bodoni-moda/standard.css';
+.photography { --ground: #0b0b0c; --ink: #ece6dc; --mark: #d9a679; background: #0b0b0c; }
+.photography .bar { --barbg: rgb(9 9 10 / 0.5); }
+#gallery { position: fixed; inset: 0; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+.lit #gallery { opacity: 1; }
+#gallery canvas { display: block; touch-action: pan-y; }
+.track { position: relative; z-index: 3; height: 1900vh; }
+.hold { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; pointer-events: none; }
+
+.intro { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 var(--gutter); }
+.photography h1 { font: 400 clamp(48px, 9.6vw, 190px)/0.94 var(--serif); letter-spacing: -0.035em; font-optical-sizing: auto; text-shadow: 0 2px 50px rgb(0 0 0 / 0.55); }
+.intro h1 span { display: block; }
+.intro .b { font-style: italic; }
+.intro .sub { margin-top: 1.5em; max-width: 34ch; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.45; color: #ddd5c9; text-shadow: 0 1px 20px rgb(0 0 0 / 0.9), 0 0 4px rgb(0 0 0 / 0.5); }
+
+.index { position: absolute; left: 0; top: 50%; width: 1px; height: 1px; overflow: clip; }
+.index button { width: 1px; height: 1px; opacity: 0; }
+#hovername { position: fixed; z-index: 5; left: 0; top: 0; max-width: none; pointer-events: none; font: italic 400 clamp(19px, 1.5vw, 25px)/1.2 var(--serif); opacity: 0; transition: opacity 0.35s; text-shadow: 0 1px 14px #000; }
+#hovername.on { opacity: 1; }
+
+.outro { position: absolute; right: var(--gutter); top: 50%; translate: 0 -50%; width: min(33vw, 460px); }
+.outro h2 { font: italic 400 clamp(36px, 4.4vw, 80px)/1 var(--serif); letter-spacing: -0.025em; }
+.outro p { margin: 1.1em 0 1.4em; max-width: 26ch; font-size: clamp(16px, 1.2vw, 19px); }
+.outro nav { display: flex; flex-wrap: wrap; gap: 2px 26px; }
+.outro nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 550; text-decoration: underline 1px var(--mark); text-underline-offset: 6px; }
+.outro nav a:hover { color: var(--mark); }
+
+.collections { position: fixed; z-index: 6; inset: auto 0 max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: center; transition: opacity 0.5s; pointer-events: none; }
+.collections.away { opacity: 0; }
+.collections ul { display: flex; gap: clamp(16px, 2.3vw, 38px); }
+.collections button { pointer-events: auto; position: relative; min-height: 44px; font-size: 15px; color: #b3aca1; text-shadow: 0 1px 10px #000; transition: color 0.4s; }
+.collections button:hover, .collections button[aria-current] { color: var(--ink); }
+.collections li button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 9px; height: 1px; background: var(--mark); scale: 0 1; transform-origin: left; transition: scale 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.collections li button[aria-current]::after { scale: 1 1; }
+.collections .which { display: none; }
+
+.detail { position: fixed; inset: 0; z-index: 25; visibility: hidden; pointer-events: none; }
+.detail.on { visibility: visible; pointer-events: auto; touch-action: none; }
+.detail .print, .detail .info { position: absolute; }
+.detail .print img { width: 100%; height: 100%; object-fit: contain; background: center / contain no-repeat; }
+.detail .info { display: flex; align-items: center; pointer-events: none; }
+.detail .words { pointer-events: auto; width: 100%; }
+.detail h2 { font: 400 clamp(34px, 3.5vw, 64px)/1 var(--serif); letter-spacing: -0.025em; text-wrap: balance; }
+.detail .story { margin: 1.15em 0 1.7em; font-size: clamp(16px, 1.12vw, 19px); line-height: 1.55; color: #d8d1c6; max-width: 34ch; }
+.detail dl { font-size: 14px; line-height: 1.45; display: grid; gap: 7px; }
+.detail dl div { display: grid; grid-template-columns: 82px 1fr; gap: 10px; }
+.detail dt { color: #a19a8f; } .detail dd { color: #d8d1c6; } .detail .set { white-space: pre-wrap; }
+/* The words arrive one after another, and leave together. */
+.detail .words > *, .detail dl > div { opacity: 0; translate: 0 14px; transition: opacity 0.25s, translate 0.25s; }
+.detail.open .words > *, .detail.open dl > div { opacity: 1; translate: 0; transition: opacity 0.8s, translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.detail.open .story { transition-delay: 0.12s; } .detail.open dl > div { transition-delay: 0.26s; }
+.detail .shut, .detail .turn { position: absolute; opacity: 0; transition: opacity 0.4s; }
+.detail.on .shut { opacity: 1; transition-delay: 0.3s; } .detail.on .turn { opacity: 1; transition-delay: 0.9s; }
+.detail button { min-height: 44px; min-width: 44px; font-size: 15px; font-weight: 550; text-shadow: 0 1px 10px #000; }
+.detail button:hover { color: var(--mark); }
+.detail .shut { right: var(--gutter); top: max(14px, env(safe-area-inset-top)); }
+.detail .turn { right: var(--gutter); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 26px; }
+/* The page's own words and navigation step back while a photograph is being looked at. */
+#main .hold { transition: opacity 0.6s; }
+.photography:has(.detail.on) .hold { opacity: 0; }
+.photography .bar { transition: opacity 0.5s; }
+.photography:has(.detail.on) .bar { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+
+@media (max-aspect-ratio: 1.05/1), (max-width: 759px) {
+  .track { height: 1500vh; }
+  .photography h1 { font-size: clamp(46px, 14.6vw, 130px); }
+  .outro { left: var(--gutter); right: var(--gutter); width: auto; top: auto; bottom: 74px; translate: none; }
+  .outro::before { content: ''; position: absolute; z-index: -1; inset: -90px calc(var(--gutter) * -1) -80px; background: linear-gradient(transparent, rgb(9 9 10 / 0.9) 40%); }
+  .outro p { margin: 0.6em 0; }
+  .detail .info { align-items: flex-start; overflow-y: auto; touch-action: pan-y; pointer-events: auto; padding-bottom: 76px; }
+  .detail h2 { font-size: 32px; } .detail .story { margin: 0.7em 0 1.1em; }
+  .detail .turn { left: 0; right: 0; bottom: 0; justify-content: space-between; padding: 6px 20px max(8px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(9 9 10 / 0.92) 45%); }
+}
+@media (max-width: 620px) {
+  .collections { justify-content: flex-start; flex-direction: column-reverse; align-items: flex-start; left: var(--gutter); }
+  .collections .which { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 550; }
+  .collections .which::after { content: ''; width: 7px; height: 7px; border: solid var(--mark); border-width: 1.5px 1.5px 0 0; rotate: -45deg; translate: 0 2px; transition: rotate 0.4s; }
+  .collections.open .which::after { rotate: 135deg; translate: 0 -2px; }
+  .collections ul { flex-direction: column; gap: 0; visibility: hidden; opacity: 0; translate: 0 10px; transition: 0.35s; padding: 12px 26px 4px 0; }
+  .collections.open ul { visibility: visible; opacity: 1; translate: 0; }
+  .collections.open::before { content: ''; position: fixed; inset: 45% 0 0; z-index: -1; background: linear-gradient(transparent, rgb(9 9 10 / 0.92) 50%); }
+}
+
+/* The exhibition without 3D: one photograph after another, hung to the left, the right and full width. */
+.hang { padding: 0 var(--gutter) 12vh; }
+.hang section { padding-top: 14vh; scroll-margin-top: -6vh; display: flex; flex-direction: column; gap: clamp(60px, 13vh, 150px); }
+.hang h2 { font: italic 400 clamp(40px, 6vw, 104px)/1 var(--serif); letter-spacing: -0.03em; }
+.hang figure { width: min(100%, calc(78vh * var(--r))); align-self: flex-start; }
+.hang figure:nth-of-type(3n + 2) { align-self: flex-end; width: min(72%, calc(52vh * var(--r))); }
+.hang figure:nth-of-type(3n) { align-self: center; width: min(100%, calc(94vh * var(--r))); }
+.hang img { width: 100%; height: auto; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6); }
+.hang figcaption { margin-top: 14px; font-size: 15px; color: #b9b2a7; max-width: 46ch; } .hang figcaption b { font: italic 400 21px/1.3 var(--serif); color: var(--ink); display: block; }
+html:is(.flat, .plain, :not(.js)) .photography .intro, html:is(.flat, .plain, :not(.js)) .photography .outro { position: relative; inset: auto; translate: none; width: auto; min-height: 88svh; }
+html:is(.flat, .plain, :not(.js)) .photography .outro { min-height: 0; padding: 4vh var(--gutter) 24vh; }
+.flat .detail.on { background: rgb(9 9 10 / 0.985); }
+.js:not(.ready, .plain) .photography :is(.hang, .outro) { display: none; }
+.flat .photography .outro::before { display: none; }
+html:not(.keys) .detail button:focus-visible { outline: none; } /* the ring is for keyboard visitors; opening with a click also moves focus to Close */

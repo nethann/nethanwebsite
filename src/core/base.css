@@ -1,0 +1,83 @@
+@import '@fontsource-variable/archivo/standard.css';
+@import '@fontsource-variable/bodoni-moda/standard-italic.css';
+
+:root {
+  --ground: #17191c;
+  --ink: #eceae5;
+  --soft: color-mix(in srgb, var(--ink) 68%, transparent);
+  --hair: color-mix(in srgb, var(--ink) 26%, transparent);
+  --mark: #ff8a4c;
+  --gutter: clamp(20px, 4vw, 64px);
+  --sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Bodoni Moda Variable', 'Bodoni 72', Didot, Georgia, serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 clamp(16px, 0.35vw + 12px, 19px)/1.5 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 500; line-height: 1; text-wrap: balance; }
+p { text-wrap: pretty; max-width: 40ch; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img, video, canvas { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 5px; border-radius: 2px; }
+::selection { background: var(--mark); color: #140a05; }
+
+#stage { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.9s; }
+.lit #stage { opacity: 1; }
+#lines { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
+#lines path { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.75; }
+main { position: relative; z-index: 3; }
+
+.skip { position: fixed; left: 12px; top: -80px; z-index: 30; background: var(--ink); color: var(--ground); padding: 12px 18px; }
+.skip:focus { top: 12px; }
+
+/* The same bar on every page: one name, three rooms. */
+.bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: max(14px, env(safe-area-inset-top)) var(--gutter) 0; font-size: 15px; pointer-events: none; transition: color 0.4s; }
+.bar::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -28px; background: linear-gradient(var(--barbg, color-mix(in srgb, var(--ground) 70%, transparent)) var(--barstop, 0%), transparent); }
+.bar a { pointer-events: auto; display: inline-flex; align-items: center; min-height: 44px; }
+.bar .name { font-weight: 600; font-stretch: 112%; }
+.bar nav { display: flex; gap: clamp(14px, 2.2vw, 34px); }
+.bar nav a { opacity: 0.72; transition: opacity 0.25s, font-stretch 0.35s; }
+.bar nav a:hover { opacity: 1; font-stretch: 118%; }
+.bar nav a[aria-current] { opacity: 1; font-weight: 650; }
+@media (max-width: 620px) {
+  .bar { font-size: 14px; }
+  .bar .name { font-size: 0; }
+  .bar .name::before { content: 'Nethan'; font-size: 14px; }
+  .bar nav { gap: 14px; }
+}
+
+[data-scene] { position: relative; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.beat { position: absolute; will-change: transform, opacity; }
+.w { display: inline-block; white-space: nowrap; }
+.l { display: inline-block; will-change: transform; }
+
+.go { display: inline-flex; align-items: center; gap: 14px; min-height: 48px; font-weight: 550; margin-top: 18px; }
+.go::before { content: ''; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid currentColor; box-shadow: inset 0 0 0 0 currentColor; transition: box-shadow 0.35s, transform 0.35s; }
+.go:hover::before { box-shadow: inset 0 0 0 8px currentColor; transform: scale(1.25); }
+.go span { border-bottom: 1px solid var(--hair); transition: border-color 0.25s; }
+.go:hover span { border-color: currentColor; }
+
+/* Moving between pages opens like an aperture, once the new page has drawn its first frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .arrive.ready body { animation: aperture 1s cubic-bezier(0.7, 0, 0.2, 1); }
+  @keyframes aperture { from { clip-path: circle(0 at 50% 50vh); } to { clip-path: circle(120vmax at 50% 50vh); } }
+}
+
+/* While the script loads, only the opening title shows. */
+.js:not(.ready, .plain) .beat:not(.title, .lead, .intro) { visibility: hidden; }
+
+/* If it never runs (no JavaScript, or an error), the page is an ordinary document. */
+html:is(:not(.js), .plain) {
+  & #stage, & #lines { display: none; }
+  & [data-scene] { height: auto !important; }
+  & .pin { position: relative; height: auto; overflow: visible; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding: 16vh var(--gutter) 8vh; }
+  & .beat { position: static; opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; text-align: left; margin: 0; max-width: 100%; }
+  & .l { transform: none !important; }
+  & .roomname, & .label, & .hint, & .layer, & .sound { display: none; }
+}
+#oops { margin: 0; max-width: none; padding: 72px var(--gutter) 14px; background: #000; color: #fff; font-size: 14px; }
