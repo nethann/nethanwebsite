@@ -182,6 +182,17 @@ export const projects: Project[] = [
     repo: 'nethann/systemCleaner',
   },
   {
+    id: 'random-key', title: 'Random Key', subtitle: 'A new key to practice in, every day', categories: ['software'], year: '2025',
+    summary: 'A small desktop app that hands you one key a day to practice in, with a link to backing tracks for it.',
+    overview: 'Press the circle and it picks one of the twelve notes, major or minor. That key stays for 24 hours, so pressing again shows the same one and the time left. The link below opens a YouTube search for backing tracks in that key.',
+    technologies: ['Electron', 'JavaScript', 'Vite'],
+    light: 'dusk',
+    exhibit: { kind: 'screen', screen: 'randomkey', note: 'Redrawn from the app’s window' },
+    specs: [['Keys', '24: twelve notes, major and minor'], ['Resets', 'Every 24 hours']],
+    gallery: [pic('randomkey-window', 'The window of the app: a round Generate button, and below it the words Today’s key is D Major', 'Screenshot of the app')],
+    repo: 'nethann/musicRandomKey',
+  },
+  {
     id: 'cardboard-prototype', title: 'Cardboard Rover Prototype', subtitle: 'The robot before it was a robot', categories: ['electronics'], year: '2021',
     summary: 'The step before the finished robot: motors, batteries and a distance sensor in a body made from cardboard found at home.',
     overview: 'The ultrasonic sensor was programmed to read distance, batteries powered the Arduino, and a cardboard box held it all together.',

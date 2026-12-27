@@ -15,8 +15,9 @@ The homepage, The Creative Workbench, is React, TypeScript, React Three Fiber, G
 - Engineering projects: `src/archive/projects.ts` (guide: `docs/engineering-archive.md`)
 - Other copy: `src/home/Overlay.tsx` for the homepage, the `index.html` of the other pages
 - Photographs, their words, dates, places and collections: `src/photography/photos.ts`. Positions in the gallery: `src/photography/layout.ts`. See `docs/floating-gallery.md`.
+- YouTube channels: the two cards at the end of `music/index.html`, icons in `public/channels/`
 - Recordings: `public/film/` holds the video, a poster and a `.json` of waveform peaks
 - The Engineering Archive is in `src/archive/`; the Music film is `src/pages/music.js`; the scroll engine is `src/core/stage.js`; the 3D models are in `src/models/`
 
 Nothing plays sound until a visitor asks. With reduced motion turned on, scenes step between still frames.
-The screens beside the software projects are illustrations, except systemCleaner, which shows code from its repository. The planter, organizer, bust and pedalboard are Nethan's own 3D models.
+The screens beside the software projects are illustrations, except systemCleaner, which shows code from its repository, and Random Key, which is redrawn from the app's window. The planter, organizer, bust and pedalboard are Nethan's own 3D models.

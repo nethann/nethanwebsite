@@ -22,3 +22,6 @@ export const pictures = {
  * `ratio` is width divided by height; `eyes` is where the face sits, from 0 (top) to 1 (bottom).
  */
 export const me = { id: 'portrait', film: 'studio/me', alt: 'Nethan Nagendran, half lit by a window', ratio: 2 / 3, eyes: 0.42 };
+
+/** A second, smaller print that hangs beside the first during the introduction. Same kinds of file. */
+export const also = { id: 'nethan', film: 'studio/sun', alt: 'Nethan Nagendran smiling in evening sun', ratio: 4 / 5 };
