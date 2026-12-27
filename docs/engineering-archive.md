@@ -14,10 +14,13 @@ The page at `/engineering`. An index on the left, one studio on the right, and a
 
 | Action | What happens | Time |
 | --- | --- | --- |
-| Point at a row | the old exhibit fades over the new one, which turns into place | 340 ms fade |
-| Open a project | the same object travels to the middle, the index slides aside | 850 ms |
+| Click a row | the old exhibit fades over the new one, which turns into place | 340 ms fade |
+| Click a row whose model comes apart | the model arrives in pieces and assembles itself | 1.7 s |
+| Double-click a row, press Enter on it again, or View Project | the project opens | 850 ms |
 | Back to Archive | the reverse, and focus returns to the row | 650 ms |
 | Take apart | the parts separate, their names appear | 1.1 s, or by hand with the slider |
+
+Opening moves the same object to the middle while the index slides aside. Pointing at a row changes nothing. Links and Take apart are in the preview and in the opened project (`Links` and `Apart` in `Detail.tsx`).
 
 With reduced motion everything changes at once.
 
@@ -29,7 +32,8 @@ With reduced motion everything changes at once.
 | --- | --- |
 | `src/archive/projects.ts` | every project, in the order shown. **This is the file to edit.** |
 | `src/archive/Stage.ts` | the studio: lamps, bench, camera, exhibits, fades |
-| `src/archive/models.ts` | the interactive models, their exploded views and finishes |
+| `src/archive/models.ts` | the interactive models, and their exploded views |
+| `public/archive/model/` | viewing copies of Nethan's own 3D models |
 | `src/archive/screens.ts` | the moving illustrations shown on the software screens |
 | `src/archive/Archive.tsx`, `Index.tsx`, `Detail.tsx` | the page, the list, the opened project |
 | `src/archive/github.ts` | date of the last update from GitHub, kept for a day, left out if GitHub does not answer |
@@ -51,10 +55,12 @@ Everything else (`subtitle`, `year`, `overview`, `objective`, `process`, `challe
 
 An exhibit is one of four kinds: `picture`, `film`, `screen` (a drawing function in `screens.ts`) or `model` (a function in `models.ts`).
 
+For a printable model, export it as `.glb`, pack it with `node scripts/pack-model.mjs lamp.glb public/archive/model/lamp.json 120` (120 is its width in millimeters) and add a line like `organizer` to `models.ts`. Keep it under about 60,000 triangles. The original STL or 3MF file does not belong in this public repository unless it should be downloadable.
+
 Then photograph it for phones: run `npm run dev`, and in another window `node scripts/posters.mjs lamp`. This needs `npm i -D playwright-core` and Chrome.
 
 To reorder or remove, move or delete the object. The list was tried with 143 projects.
 
 ## What is real
 
-Texts, photos, films and Blender renders come from Nethan's repositories and earlier site. The robot, gears, pyramid, AIY box and motor are redrawn in code from those photos and diagrams, and say so on the page. The software screens are illustrations, except systemCleaner, which shows its own code. No print times, materials or results were made up: those fields are empty until they are known.
+Texts, photos and films come from Nethan's repositories and earlier site. The Kintsugi planter, organizer, bust and pedalboard are Nethan's own models, simplified where needed; their sizes, filaments and print settings were read from the files. The robot, pyramid, AIY box and motor are redrawn in code from those photos and diagrams, and say so on the page. The software screens are illustrations, except systemCleaner, which shows its own code. No print times, materials or results were made up: those fields are empty until they are known.

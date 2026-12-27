@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { makeRobot, makeUno } from '../models/robot.js';
+import { cardboard, makeRobot, makeUno } from '../models/robot.js';
+import { asset } from '../photography/asset';
 import { gear } from '../models/gears.js';
 import { box, cyl, extrude, mesh, metal, roundRect, slab, std, tube } from '../models/parts.js';
 import { rng } from '../core/math.js';
@@ -16,7 +17,6 @@ export type Model = {
   /** 0 is whole, 1 is taken apart. */
   explode?: (t: number) => void;
   tick?: (time: number, dt: number) => void;
-  finishes?: { name: string; swatch: string; use: () => void }[];
   /** Names shown while the object is apart. `side` is where the text goes. */
   labels?: { text: string; at: THREE.Object3D }[];
 };
@@ -51,60 +51,7 @@ function robot(): Model {
     explode: (t) => { g.userData.assemble(1 - t); g.position.y = ease(t) * 1.75; if (t > 0) g.position.y -= 1.4 * ease(t); },
     labels: [
       { text: 'Arduino Uno', at: part('Arduino Uno') }, { text: 'Ultrasonic sensor', at: part('Ultrasonic sensor, HC-SR04') },
-      { text: 'Bluetooth module', at: part('Bluetooth, HC-06') }, { text: 'Battery pack', at: part('Battery pack') }, { text: 'Gear motor', at: part('Gear motor') },
-    ],
-  };
-}
-
-/* ---------- the gears --------------------------------------------------------- */
-function gears(): Model {
-  const root = new THREE.Group(), train = new THREE.Group(), m = 0.1, depth = 0.3;
-  const face = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.62 });
-  const lines = { value: 0 };
-  // Layer lines for the printed finishes, running around each gear like a real toolpath.
-  face.onBeforeCompile = (s) => {
-    s.uniforms.uLines = lines;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; uniform float uLines;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float side = 1. - smoothstep(.1, .5, abs(normalize(cross(dFdx(vP), dFdy(vP))).z)); float at = mix(length(vP.xy) * 24., vP.z * 34., side);
-        diffuseColor.rgb *= 1. - uLines * .3 * smoothstep(.55, 0., abs(fract(at) - .5) * 2.) * (1. - smoothstep(.15, .6, fwidth(at)));`);
-  };
-  const plywood = wood('#c99a62', '#6b4322'), grain = wood('#9a6b42', '#3c2413', 9);
-  for (const t of [plywood, grain]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.28, 0.28); }
-  const use = (o: { color: number; map?: THREE.Texture; rough: number; metal?: number; coat?: number; lines?: number }) => () => {
-    face.color.set(o.color); face.map = o.map ?? null; face.roughness = o.rough; face.metalness = o.metal ?? 0; face.clearcoat = o.coat ?? 0; lines.value = o.lines ?? 0; face.needsUpdate = true;
-  };
-  const set = [
-    { n: 40, at: [0, 0], opt: { style: 'swirl', holes: 9, bore: 0.09 }, a: 0 },
-    { n: 24, ang: 2.72, from: 0, opt: { style: 'petals', holes: 9, bore: 0.13 }, a: 0, at: [0, 0] },
-    { n: 14, ang: 1.05, from: 0, opt: { style: 'spokes', holes: 5, bore: 0.2 }, a: 0, at: [0, 0] },
-    { n: 24, ang: 0.05, from: 0, opt: { style: 'swirl', holes: 7, bore: 0.13 }, a: 0, at: [0, 0] },
-    { n: 12, ang: 1.95, from: 1, opt: { style: 'spokes', holes: 4, bore: 0.2 }, a: 0, at: [0, 0] },
-  ] as { n: number; at: number[]; ang?: number; from?: number; opt: object; a: number; o?: THREE.Mesh }[];
-  for (const q of set) {
-    q.o = gear(q.n, m, depth, face, { bevel: 0.014, ...q.opt }) as THREE.Mesh;
-    if (q.ang !== undefined) { const f = set[q.from!], d = ((f.n + q.n) * m) / 2; q.at = [f.at[0] + Math.cos(q.ang) * d, f.at[1] + Math.sin(q.ang) * d]; }
-    const r = (q.n * m) / 2; q.o.position.set(q.at[0], q.at[1], 0);
-    train.add(q.o, cyl(Math.min(0.17, r * 0.19), 0.6, metal.brass(), q.at[0], q.at[1], 0.05), cyl(Math.min(0.26, r * 0.3), 0.05, metal.brass(), q.at[0], q.at[1], 0.355));
-  }
-  let a = 0;
-  const turn = () => { for (const q of set) { if (q.ang === undefined) q.a = a; else { const f = set[q.from!]; q.a = q.ang + Math.PI - ((f.a - q.ang) * f.n) / q.n - Math.PI / q.n; } q.o!.rotation.z = q.a; } };
-  turn();
-  // A dark steel plate on a foot carries the pins.
-  const plate = slab(8.7, 6.1, 0.12, 0.2, metal.black(), -0.28, 0.82, -0.3, 0.02), foot = slab(6.2, 1.9, 0.2, 0.12, metal.black(), 0, 0, 0, 0.03);
-  foot.rotation.x = -Math.PI / 2; foot.position.set(0, 0, 0.1);
-  train.position.set(0, 2.32, 0); train.add(plate); root.add(train, foot); root.scale.setScalar(0.62);
-  const first = use({ color: 0xffffff, map: plywood, rough: 0.6 }); first();
-  return {
-    root, frame: { y: 1.75, r: 2.5, apartR: 2.95 }, yaw: -0.42, pitch: 0.1,
-    explode: (t) => { set.forEach((q, i) => { q.o!.position.z = ease(t) * (0.9 + (i % 3) * 0.75); }); },
-    tick: (_, dt) => { a += dt * 0.16; turn(); },
-    finishes: [
-      { name: 'As built', swatch: '#c99a62', use: first },
-      { name: 'Matte PLA', swatch: '#b5532c', use: use({ color: 0xb04a22, rough: 0.82, lines: 1 }) },
-      { name: 'Bronze filament', swatch: '#8d6a3c', use: use({ color: 0xa87440, rough: 0.4, metal: 0.92, lines: 0.6 }) },
-      { name: 'Wood filament', swatch: '#6e4a2e', use: use({ color: 0xffffff, map: grain, rough: 0.78, lines: 1 }) },
+      { text: 'Bluetooth module', at: part('Bluetooth, HC-06') }, { text: 'Battery pack', at: part('Battery pack') }, { text: 'Gear motor', at: part('Gear motor') }, { text: 'Cardboard body', at: part('Cardboard body') },
     ],
   };
 }
@@ -180,26 +127,65 @@ function aiy(): Model {
 
 /* ---------- the gear motor ---------------------------------------------------- */
 function motor(): Model {
-  const root = new THREE.Group(), g = new THREE.Group(), yellow = std(0xe0a51a, 0.46), white = std(0xeee8dc, 0.42), clear = new THREE.MeshPhysicalMaterial({ color: 0xf4ead4, roughness: 0.18, transparent: true, opacity: 0.42 });
-  const half = (z: number) => { const s = roundRect(2.5, 1.5, 0.26); for (const [x, y] of [[-1, 0.5], [-1, -0.5], [1, 0.5], [1, -0.5]]) s.holes.push(new THREE.Path().absarc(x, y, 0.09, 0, 7, true)); const h = new THREE.Group(); h.add(mesh(extrude(s, 0.6, 0.05, 4), yellow, 0, 0, -0.3)); h.userData.z = z; return h; };
+  const root = new THREE.Group(), g = new THREE.Group(), card = cardboard(0.15), dowel = std(0xd9b27c, 0.7), tape = std(0xe3d6b4, 0.8);
+  /** Each half of the housing is four sheets, glued. */
+  const half = (z: number) => { const h = new THREE.Group(); for (let i = 0; i < 4; i++) { const s = roundRect(2.5 - (i % 2) * 0.015, 1.5 - (i % 2) * 0.015, 0.2); for (const [x, y] of [[-1, 0.5], [-1, -0.5], [1, 0.5], [1, -0.5]]) s.holes.push(new THREE.Path().absarc(x, y, 0.07, 0, 7, true)); s.holes.push(new THREE.Path().absarc(-0.45, 0, 0.19, 0, 7, true)); h.add(mesh(extrude(s, 0.148, 0), card, 0, 0, -0.3 + i * 0.15)); } h.userData.z = z; return h; };
   const back = half(-0.31), front = half(0.31);
-  front.add(cyl(0.2, 0.12, yellow, 0.25, 0.05, 0.33), cyl(0.12, 0.1, white, 0.25, 0.05, 0.4));
-  const shaft = new THREE.Group(); shaft.add(cyl(0.17, 3.0, white, -0.45, 0, 0), box(0.24, 0.36, 0.5, white, -0.45, 0, 1.36));
+  for (const x of [-0.95, 0.75]) for (const s of [-1, 1]) front.add(box(0.3, 0.012, 0.42, tape, x, s * 0.752, 0));
+  const shaft = new THREE.Group(); shaft.add(cyl(0.17, 3.0, dowel, -0.45, 0, 0), box(0.24, 0.36, 0.5, dowel, -0.45, 0, 1.36));
   const inner = new THREE.Group(), m = 0.052; // the reduction train between the halves
-  inner.add(gear(24, m, 0.18, white, { style: 'spokes', holes: 5, bore: 0.2 }), gear(16, m, 0.18, std(0xd8cbb2, 0.45), { style: 'spokes', holes: 4, bore: 0.25 }), gear(9, m, 0.3, metal.brass(), { style: 'none', bore: 0.3 }));
+  const cut = (n: number, d: number, o: object) => gear(n, m, d, card, { bevel: 0, ...o }) as THREE.Mesh;
+  inner.add(cut(24, 0.18, { style: 'spokes', holes: 5, bore: 0.2 }), cut(16, 0.18, { style: 'spokes', holes: 4, bore: 0.25 }), cut(9, 0.3, { style: 'none', bore: 0.3 }));
   inner.children[0].position.set(-0.45, 0, -0.09); inner.children[1].position.set(-0.45 + 20 * m, 0, -0.09); inner.children[2].position.set(-0.45 + 32.6 * m, 0, -0.15);
-  const can = new THREE.Group(); can.add(cyl(0.66, 1.15, metal.steel(), 1.95, 0, 0, { axis: 'x' }), cyl(0.67, 0.34, std(0x141414, 0.45), 2.66, 0, 0, { axis: 'x' }), cyl(0.2, 0.12, metal.chrome(), 2.88, 0, 0, { axis: 'x' }), cyl(0.08, 0.7, metal.chrome(), 1.1, 0, 0, { axis: 'x' }));
-  for (const y of [0.4, -0.4]) can.add(box(0.05, 0.2, 0.05, std(0xc8713a, 0.3, 1), 2.86, y, 0.12));
-  const strap = mesh(extrude((() => { const s = roundRect(1.5, 1.5, 0.3); s.holes.push(roundRect(1.36, 1.36, 0.24) as unknown as THREE.Path); return s; })(), 0.5, 0.01), clear, 1.55, 0, 0); strap.rotation.y = Math.PI / 2; strap.position.x = 1.4;
+  const can = new THREE.Group(), disc = (x: number) => { const s = new THREE.Shape(); s.absarc(0, 0, 0.64, 0, 7); const o = mesh(extrude(s, 0.148, 0, 3, 48), card, x, 0, 0); o.rotation.y = Math.PI / 2; return o; };
+  can.add(cyl(0.6, 1.0, card[0], 1.95, 0, 0, { axis: 'x' }), disc(1.38), disc(2.4), cyl(0.13, 0.2, dowel, 2.6, 0, 0, { axis: 'x' }), cyl(0.08, 0.7, dowel, 1.1, 0, 0, { axis: 'x' }), cyl(0.607, 0.2, tape, 1.95, 0, 0, { axis: 'x' }));
+  const strap = mesh(extrude((() => { const s = roundRect(1.5, 1.5, 0.3); s.holes.push(roundRect(1.36, 1.36, 0.24) as unknown as THREE.Path); return s; })(), 0.148, 0), card); strap.rotation.y = Math.PI / 2; strap.position.x = 1.27;
   g.add(back, front, shaft, inner, can, strap); g.position.set(-0.55, 0.78, 0); root.add(g);
-  const explode = (t: number) => { const k = ease(t); back.position.z = -0.31 - k * 1.15; front.position.z = 0.31 + k * 1.35; can.position.x = k * 0.95; strap.position.x = 1.4 + k * 0.3; inner.visible = t > 0.02; g.position.y = 0.78 + k * 0.45; };
+  const explode = (t: number) => { const k = ease(t); back.position.z = -0.31 - k * 1.15; front.position.z = 0.31 + k * 1.35; can.position.x = k * 0.95; strap.position.x = 1.27 + k * 0.4; inner.visible = t > 0.02; g.position.y = 0.78 + k * 0.45; };
   explode(0);
   let a = 0;
   return {
     root, frame: { y: 0.8, r: 2.2, apartY: 1.1, apartR: 3.0 }, yaw: 0.55, pitch: 0.24, explode,
     tick: (_, dt) => { a += dt * 0.9; shaft.rotation.z = 0; shaft.children.forEach((c) => { c.rotation.z = a; }); inner.children[0].rotation.z = a; inner.children[1].rotation.z = -a * 1.5 + Math.PI / 16; inner.children[2].rotation.z = a * 2.67; },
-    labels: [{ text: 'Motor', at: can }, { text: 'Reduction gears', at: inner.children[0] }, { text: 'Output shaft', at: shaft }],
+    labels: [{ text: 'Motor', at: can.children[0] }, { text: 'Reduction gears', at: inner.children[0] }, { text: 'Output shaft', at: shaft }],
   };
 }
 
-export const models: Record<string, () => Model> = { robot, gears, pyramid, aiy, motor };
+/* ---------- Nethan's own printable models ------------------------------------- */
+type Packed = { name: string; pos: string; nor: string; idx: string; scale: number }[];
+const bytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
+/** Reads a file written by scripts/pack-model.mjs: millimeters, y up, standing on 0. */
+async function load(name: string) {
+  const r = await fetch(asset(`archive/model/${name}.json`)); if (!r.ok) throw new Error(`${name}: ${r.status}`);
+  return ((await r.json()) as Packed).map((p) => {
+    const g = new THREE.BufferGeometry(), pos = new Int16Array(bytes(p.pos)), at = new Float32Array(pos.length); for (let i = 0; i < pos.length; i++) at[i] = pos[i] * p.scale;
+    g.setAttribute('position', new THREE.BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(p.nor)), 3, true)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes(p.idx)), 1));
+    return g;
+  });
+}
+/** Filament: matte or metallic, with the faint lines of the printed layers where they are large enough to see. */
+function filament(color: number, roughness: number, metalness = 0) {
+  const m = std(color, roughness, metalness);
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = position.y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat l = vH * 1.4; diffuseColor.rgb *= 1. - .16 * smoothstep(.6, 0., abs(fract(l) - .5) * 2.) * (1. - smoothstep(.2, .7, fwidth(l)));');
+  };
+  return m;
+}
+/** `width` is the size on the bench, whatever the real size. */
+async function print(name: string, width: number, mats: THREE.Material[], view: { yaw: number; pitch: number }): Promise<Model & { parts: THREE.Mesh[] }> {
+  const geos = await load(name), root = new THREE.Group(), size = new THREE.Vector3(); 
+  const parts = geos.map((g, i) => mesh(g, mats[i]) as THREE.Mesh), box3 = new THREE.Box3(); root.add(...parts); parts.forEach((p) => box3.expandByObject(p)); box3.getSize(size);
+  const k = width / Math.max(size.x, size.z); root.scale.setScalar(k);
+  return { root, parts, frame: { y: (size.y * k) / 2, r: Math.max(Math.hypot(size.x, size.z) * k * 0.47, size.y * k * 0.62) }, ...view };
+}
+async function kintsugi(): Promise<Model> {
+  const m = await print('kintsugi', 2.9, [filament(0x27331d, 0.62), filament(0xb87543, 0.34, 0.85)], { yaw: 0.3, pitch: 0.34 }), [body, inlay] = m.parts, h = 84.5;
+  return { ...m, frame: { ...m.frame, apartY: m.frame.y * 2.15, apartR: m.frame.r * 1.5 }, explode: (t) => { inlay.position.y = ease(t) * h * 1.2; }, labels: [{ text: 'Inlay, copper PLA', at: spot(inlay, 50, h * 0.5) }, { text: 'Body, forest green PLA', at: spot(body, -50, h * 0.5) }] };
+}
+const spot = (on: THREE.Object3D, x: number, y: number) => { const o = new THREE.Object3D(); o.position.set(x, y, 0); on.add(o); return o; };
+const organizer = () => print('organizer', 3.5, [filament(0x4f3a1e, 0.78)], { yaw: 0.55, pitch: 0.5 });
+const bust = () => print('bust', 2.6, [filament(0xcfc3b0, 0.66)], { yaw: 0.35, pitch: 0.1 });
+const pedalboard = () => print('pedalboard', 3.3, [filament(0x2f2d2b, 0.6)], { yaw: 0.6, pitch: 0.42 });
+
+export const models: Record<string, () => Model | Promise<Model>> = { robot, pyramid, aiy, motor, kintsugi, organizer, bust, pedalboard };

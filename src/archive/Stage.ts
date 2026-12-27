@@ -24,7 +24,7 @@ const moods = { software: [150, 55, 0.5], electronics: [330, 170, 0.85], fabrica
 export class Stage {
   private gl: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 80);
   private key = new THREE.SpotLight(0xffe4c6, 300, 0, 0.5, 0.9, 1.7); private rim = new THREE.SpotLight(0xffb676, 120, 0, 0.36, 1, 1.7); private wall: THREE.ShaderMaterial;
-  private items = new Map<string, Promise<Item>>(); private now: Item | null = null; private wanted = ''; private raf = 0; private last = 0; private slow = 1 / 60; private frames = 0; private dirty = 4;
+  private items = new Map<string, Promise<Item>>(); private now: Item | null = null; private wanted = ''; private shown = ''; private raf = 0; private last = 0; private slow = 1 / 60; private frames = 0; private dirty = 4;
   private size = { w: 1, h: 1, dpr: Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.6 : 1.75) };
   from: Rect = { x: 0, y: 0, w: 1, h: 1 }; to: Rect = { x: 0, y: 0, w: 1, h: 1 };
   /** Tweened values. */
@@ -86,7 +86,7 @@ export class Stage {
     const root = new THREE.Group(), free: { dispose: () => void }[] = [];
     const dispose = () => { root.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const x of [m.material].flat()) if (x) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } }); free.forEach((f) => f.dispose()); };
     if (e.kind === 'model') {
-      const model = models[e.model](); root.add(model.root); model.tick?.(2, 0.016);
+      const model = await models[e.model](); root.add(model.root); model.tick?.(2, 0.016);
       // Parts that swing below the bench when taken apart lift the whole exhibit.
       model.explode?.(1); root.updateMatrixWorld(true); const lift = model.explode ? Math.max(0, 0.18 - new THREE.Box3().setFromObject(root, true).min.y) : 0; model.explode?.(0);
       return { root, model, half: [model.frame.r, model.frame.r], y: model.frame.y, lift, flat: false, yaw: model.yaw, pitch: model.pitch, dispose, tick: model.tick && ((t, dt) => { model.tick!(t, dt); return true; }) };
@@ -139,18 +139,21 @@ export class Stage {
       now.end?.(); now.model?.explode?.(0); this.scene.remove(now.root);
     }
     gsap.killTweensOf(v, 'apart,enter,key,rim,wall'); gsap.killTweensOf(goal);
-    this.now = next; this.scene.add(next.root); next.begin?.(); this.touched = false; this.spin = 0;
-    v.apart = 0; next.model?.explode?.(0); Object.assign(goal, { yaw: next.yaw, pitch: next.pitch, zoom: 1 }); Object.assign(v, { yaw: next.yaw, pitch: next.pitch, zoom: 1 });
+    this.now = next; this.shown = id; this.scene.add(next.root); next.begin?.(); this.touched = false; this.spin = 0;
+    v.apart = 0; this.building = false; next.model?.explode?.(0); Object.assign(goal, { yaw: next.yaw, pitch: next.pitch, zoom: 1 }); Object.assign(v, { yaw: next.yaw, pitch: next.pitch, zoom: 1 });
     const mood = moods[byId[id].categories[0]], still = quick || this.calm || !now;
     if (still) { v.enter = 1; [v.key, v.rim, v.wall] = mood; } else { v.enter = 0; gsap.to(v, { enter: 1, duration: 0.7, ease: 'power3.out' }); gsap.to(v, { key: mood[0], rim: mood[1], wall: mood[2], duration: 0.45 }); }
+    // An object with parts arrives in pieces and puts itself together.
+    if (next.model?.explode && !quick && !this.calm) { v.apart = 1; this.building = true; gsap.to(v, { apart: 0, duration: 1.7, delay: 0.15, ease: 'power2.inOut', onComplete: () => { this.building = false; } }); }
     this.dirty = 4;
   }
 
   /* ---------- controls ---------------------------------------------------------- */
   openTo(k: number, instant = false) { gsap.killTweensOf(this.v, 'open'); if (instant || this.calm) { this.v.open = k; this.dirty = 4; return Promise.resolve(); } return gsap.to(this.v, { open: k, duration: k ? 0.85 : 0.65, ease: 'power3.inOut' }).then(() => {}); }
-  apart(t: number, glide = false) { gsap.killTweensOf(this.v, 'apart'); if (glide && !this.calm) gsap.to(this.v, { apart: t, duration: 1.1, ease: 'power2.inOut' }); else this.v.apart = t; this.dirty = 4; }
+  /** Told how far apart the parts are, whenever that changes. */
+  watch = new Set<(t: number) => void>(); private told = -1; private building = false;
+  apart(t: number, glide = false) { this.building = false; gsap.killTweensOf(this.v, 'apart'); if (glide && !this.calm) gsap.to(this.v, { apart: t, duration: 1.1, ease: 'power2.inOut' }); else this.v.apart = t; this.dirty = 4; }
   get apartness() { return this.v.apart; }
-  finish(i: number) { this.now?.model?.finishes?.[i]?.use(); this.dirty = 4; }
   zoom(by: number) { this.goal.zoom = clamp(this.goal.zoom * by, 0.55, 2.6); this.dirty = 4; }
   reset() { const n = this.now; if (!n) return; this.spin = 0; this.touched = false; this.goal.yaw = this.v.yaw = ((this.v.yaw + Math.PI) % (Math.PI * 2)) - Math.PI; Object.assign(this.goal, { yaw: n.yaw, pitch: n.pitch, zoom: 1 }); this.apart(0, true); }
   hold(on: boolean) { this.held = on; if (on) { this.spin = 0; this.touched = true; } }
@@ -193,11 +196,12 @@ export class Stage {
     camera.setViewOffset(size.w, size.h, size.w / 2 - (r.x + r.w / 2), size.h / 2 - (r.y + r.h / 2), size.w, size.h); camera.updateMatrixWorld();
     this.key.intensity = v.key * (0.55 + 0.45 * v.enter); this.rim.intensity = v.rim; this.wall.uniforms.k.value = v.wall * (0.75 + 0.25 * v.enter);
     this.gl.render(this.scene, camera);
-    this.name(clamp((v.apart - 0.55) * 3, 0, 1) * o, r.x + r.w / 2, (hx * size.h) / (2 * TAN * D));
+    this.name(this.building ? 0 : clamp((v.apart - 0.55) * 3, 0, 1), r, (hx * size.h) / (2 * TAN * D));
+    if (v.apart !== this.told) { this.told = v.apart; this.watch.forEach((f) => f(v.apart)); }
   }
   /** Names of the parts: columns left and right of the exhibit, each with a line to its part. */
-  private name(on: number, cx: number, half: number) {
-    const { labels, now, size } = this, at: { el: HTMLElement; x: number; y: number; to: number; side: number }[] = [];
+  private name(on: number, r: Rect, half: number) {
+    const cx = r.x + r.w / 2, { labels, now, size } = this, at: { el: HTMLElement; x: number; y: number; to: number; side: number }[] = [];
     labels.forEach((el, i) => {
       const l = now?.model?.labels?.[i]; if (!l || on < 0.01) { el.style.opacity = '0'; return; }
       const b = el.firstElementChild!; if (b.textContent !== l.text) b.textContent = l.text;
@@ -206,14 +210,14 @@ export class Stage {
     });
     for (const side of [-1, 1]) {
       const col = at.filter((q) => q.side === side).sort((a, b) => a.y - b.y); let from = 124;
-      col.forEach((q, i) => { q.to = clamp(q.y, from, size.h * 0.66 - (col.length - 1 - i) * 30); from = q.to + 30; });
+      col.forEach((q, i) => { q.to = clamp(q.y, from, Math.min(size.h * 0.66, r.y + r.h) - (col.length - 1 - i) * 30); from = q.to + 30; });
     }
     for (const q of at) {
-      const wide = (q.el.firstElementChild as HTMLElement).offsetWidth + 14, end = clamp(cx + q.side * half * 1.04, q.side < 0 ? wide : 0, size.w - (q.side > 0 ? wide : 0)), dx = end - q.x, dy = q.to - q.y;
+      const wide = (q.el.firstElementChild as HTMLElement).offsetWidth + 14, end = clamp(cx + q.side * half * 1.04, r.x + (q.side < 0 ? wide : 0), r.x + r.w - (q.side > 0 ? wide : 0)), dx = end - q.x, dy = q.to - q.y;
       q.el.style.opacity = String(on); q.el.style.transform = `translate(${q.x}px, ${q.y}px)`; q.el.className = q.side < 0 ? 'left' : '';
       q.el.style.setProperty('--len', `${Math.hypot(dx, dy)}px`); q.el.style.setProperty('--ang', `${Math.atan2(dy, dx)}rad`); (q.el.firstElementChild as HTMLElement).style.translate = `${dx}px ${dy}px`;
     }
   }
   get model() { return this.now?.model; }
-  ready(id: string) { return this.wanted === id && !!this.now; }
+  ready(id: string) { return this.shown === id; }
 }

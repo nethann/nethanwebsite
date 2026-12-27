@@ -13,18 +13,35 @@ const Figure = ({ f, still }: { f: Picture | (Film & { film: true }); still: boo
   </figure>
 );
 
+/** Where to find it: the live site, the source, downloads. */
+export function Links({ p }: { p: Project }) {
+  const links = [...(p.live ? [p.live] : []), ...(p.repo && !p.repoPrivate ? [{ url: `https://github.com/${p.repo}`, label: 'Source on GitHub' }] : []), ...(p.links ?? [])];
+  if (!links.length && !p.files) return null;
+  return <p className="links">{links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener">{l.label}</a>)}{p.files?.map((f) => <a key={f.file} href={asset(f.file)} download>{f.label}</a>)}</p>;
+}
+/** The button and slider that separate an object into its parts. */
+export function Apart({ p, stage }: { p: Project; stage: Stage | null }) {
+  const slider = useRef<HTMLInputElement>(null), [open, setOpen] = useState(false), [able, setAble] = useState(false);
+  useEffect(() => {
+    setAble(false); if (p.exhibit.kind !== 'model' || !stage) return;
+    const t = setInterval(() => { if (stage.ready(p.id)) { setAble(!!stage.model?.explode); clearInterval(t); } }, 60); return () => clearInterval(t);
+  }, [p.id, stage]);
+  useEffect(() => { if (!able || !stage) return; const f = (t: number) => { if (slider.current) slider.current.value = String(t); if (t === 0) setOpen(false); if (t === 1) setOpen(true); }; f(stage.apartness); stage.watch.add(f); return () => { stage.watch.delete(f); }; }, [able, stage]);
+  if (!able || !stage) return null;
+  return <div className="apart"><button type="button" onClick={() => { stage.apart(open ? 0 : 1, true); setOpen(!open); }}>{open ? 'Put together' : 'Take apart'}</button><input ref={slider} type="range" min={0} max={1} step={0.01} defaultValue={0} aria-label="How far the parts are separated" onChange={(e) => { stage.apart(+e.target.value); setOpen(+e.target.value > 0.5); }} /></div>;
+}
+
 /** Everything said about a project, apart from its hero. Sections without content are left out. */
 export function Story({ p, still = false }: { p: Project; still?: boolean }) {
   const source = p.repoPrivate ? undefined : p.repo, repo = useRepo(source);
   const pushed = repo && new Date(repo.pushed).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const pictures = [...(p.exhibit.kind === 'picture' ? p.exhibit.pictures.filter((x, _, all) => x.caption && all.length > 1) : []), ...(p.gallery ?? [])];
   const specs = [...(p.year ? [['Year', p.year]] : []), ...(p.status ? [['Status', p.status]] : []), ...(p.technologies?.length ? [['Made with', p.technologies.join(', ')]] : []), ...(p.specs ?? []), ...(repo ? [['Last update', pushed!]] : [])] as [string, string][];
-  const links = [...(p.live ? [p.live] : []), ...(source ? [{ url: `https://github.com/${source}`, label: 'Source on GitHub' }] : []), ...(p.links ?? [])];
   return (
     <>
       <div className="lead">
         <div><p>{p.overview ?? p.summary}</p>
-          {(links.length > 0 || p.files) && <p className="links">{links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener">{l.label}</a>)}{p.files?.map((f) => <a key={f.file} href={asset(f.file)} download>{f.label}</a>)}</p>}
+          <Links p={p} />
         </div>
         <dl>{specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>
@@ -41,17 +58,11 @@ export function Story({ p, still = false }: { p: Project; still?: boolean }) {
 
 /** The opened project. Its hero is a window onto the stage behind; the story scrolls over it. */
 export function Detail({ p, list, stage, leaving, still }: { p: Project; list: Project[]; stage: Stage | null; leaving: boolean; still: boolean }) {
-  const box = useRef<HTMLDivElement>(null!), back = useRef<HTMLButtonElement>(null!), [apart, setApart] = useState(0), [finish, setFinish] = useState(0);
+  const box = useRef<HTMLDivElement>(null!), back = useRef<HTMLButtonElement>(null!);
   const i = list.findIndex((x) => x.id === p.id), at = (d: number) => list[(i + d + list.length) % list.length];
-  const [model, setModel] = useState(() => stage?.model);
   useEffect(() => { back.current.focus({ preventScroll: true }); }, []);
-  useEffect(() => { // controls belong to the exhibit that is on the bench
-    box.current.scrollTop = 0; setApart(0); setFinish(0); setModel(undefined);
-    if (p.exhibit.kind !== 'model' || !stage) return;
-    const t = setInterval(() => { if (stage.ready(p.id) && stage.model) { stage.finish(0); setModel(stage.model); clearInterval(t); } }, 60); return () => clearInterval(t);
-  }, [p.id, stage]);
+  useEffect(() => { box.current.scrollTop = 0; }, [p.id]);
   useEffect(() => { const el = box.current, f = () => { const h = el.clientHeight, y = el.scrollTop; document.documentElement.style.setProperty('--lift', `${-Math.min(y, h) * 0.4}px`); document.documentElement.classList.toggle('scrolled', y > h * 0.3); if (stage) stage.running = y < h * 1.05; }; f(); el.addEventListener('scroll', f, { passive: true }); return () => { el.removeEventListener('scroll', f); document.documentElement.style.setProperty('--lift', '0px'); document.documentElement.classList.remove('scrolled'); if (stage) { stage.running = true; stage.wake(); } }; }, [stage]);
-  const slide = (v: number, glide = false) => { setApart(v); stage?.apart(v, glide); };
   const note = 'note' in p.exhibit ? p.exhibit.note : p.exhibit.kind === 'film' ? 'Footage of the real build' : undefined;
   return (
     <div className={`detail${leaving ? ' leaving' : ''}`} ref={box} role="region" aria-label={p.title} inert={leaving}>
@@ -62,9 +73,8 @@ export function Detail({ p, list, stage, leaving, still }: { p: Project; list: P
         {!stage && <img className="flatart" src={asset(`archive/poster/${p.id}.jpg`)} alt="" />}
         <div className="title" key={p.id}><h2>{p.title}</h2>{p.subtitle && <p>{p.subtitle}</p>}</div>
         <div className="tools">
-          {stage && model?.explode && <label className="apart"><button type="button" onClick={() => slide(apart > 0.5 ? 0 : 1, true)}>{apart > 0.5 ? 'Put together' : 'Take apart'}</button><input type="range" min={0} max={1} step={0.01} value={apart} aria-label="How far the parts are separated" onChange={(e) => slide(+e.target.value)} /></label>}
-          {stage && model?.finishes && <div className="finishes" role="group" aria-label="Finish">{model.finishes.map((f, n) => <button key={f.name} type="button" aria-pressed={finish === n} onClick={() => { setFinish(n); stage.finish(n); }}><i style={{ background: f.swatch }} />{f.name}</button>)}</div>}
-          {stage && <div className="zoom"><button type="button" aria-label="Zoom out" onClick={() => stage.zoom(1 / 1.25)}>−</button><button type="button" aria-label="Zoom in" onClick={() => stage.zoom(1.25)}>+</button><button type="button" onClick={() => { stage.reset(); setApart(0); }}>Reset</button></div>}
+          <Apart p={p} stage={stage} />
+          {stage && <div className="zoom"><button type="button" aria-label="Zoom out" onClick={() => stage.zoom(1 / 1.25)}>−</button><button type="button" aria-label="Zoom in" onClick={() => stage.zoom(1.25)}>+</button><button type="button" onClick={() => stage.reset()}>Reset</button></div>}
           {note && <p className="note">{note}</p>}
         </div>
       </div>

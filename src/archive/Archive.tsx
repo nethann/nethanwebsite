@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as P } from 'react';
 import { asset } from '../photography/asset';
-import { Detail } from './Detail';
+import { Apart, Detail, Links } from './Detail';
 import { Index } from './Index';
 import { byId, poster, projects } from './projects';
 import { close, get, matching, open as openProject, set, useView } from './state';
@@ -14,7 +14,7 @@ export function Archive() {
   const selected = useView((v) => v.selected), open = useView((v) => v.open), category = useView((v) => v.category), query = useView((v) => v.query), tech = useView((v) => v.tech);
   const list = useMemo(() => matching({ category, query, tech }), [category, query, tech]);
   const [small, setSmall] = useState(narrow.matches), [stage, setStage] = useState<Stage | null>(null), [shown, setShown] = useState(open), [flat, setFlat] = useState(false);
-  const canvas = useRef<HTMLCanvasElement>(null!), fade = useRef<HTMLCanvasElement>(null!), root = useRef<HTMLDivElement>(null!), labels = useRef<HTMLDivElement>(null!), was = useRef<string | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null!), fade = useRef<HTMLCanvasElement>(null!), root = useRef<HTMLDivElement>(null!), labels = useRef<HTMLDivElement>(null!), was = useRef<string | null>(null), split = useRef(false);
   const p = byId[selected] ?? list[0] ?? projects[0];
   useEffect(() => { const f = () => setSmall(narrow.matches); narrow.addEventListener('change', f); return () => narrow.removeEventListener('change', f); }, []);
 
@@ -36,11 +36,14 @@ export function Archive() {
   }, [stage]);
   useEffect(() => { const f = () => requestAnimationFrame(place); addEventListener('resize', f); return () => removeEventListener('resize', f); }, [place]);
 
+  // The caption is taller for some projects than for others, which moves the space above it.
+  useEffect(() => { const el = root.current.querySelector('.preview .space'); if (!stage || !el) return; const o = new ResizeObserver(() => place()); o.observe(el); return () => o.disconnect(); }, [stage, small, place]);
+
   // What is on the bench, and what will probably be asked for next.
   useEffect(() => {
     if (!stage || (small && !open)) return;
     let on = true; place();
-    stage.show(p.id).then(() => { if (!on) return; document.documentElement.classList.add('lit'); setTimeout(() => { if (!on) return; const i = list.findIndex((x) => x.id === p.id); for (const d of [1, -1, 2]) stage.preload(list[i + d]?.id); }, 250); });
+    stage.show(p.id).then(() => { if (!on) return; if (split.current) { split.current = false; stage.apart(1, true); } document.documentElement.classList.add('lit'); setTimeout(() => { if (!on) return; const i = list.findIndex((x) => x.id === p.id); for (const d of [1, -1, 2]) stage.preload(list[i + d]?.id); }, 250); });
     return () => { on = false; };
   }, [stage, p.id, small, open, list, place]);
 
@@ -78,14 +81,15 @@ export function Archive() {
     <div className={`archive${open ? ' open' : ''}`} ref={root} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onDoubleClick={(e) => { if ((e.target as Element).closest('.preview .space, .hero .space')) stage?.reset(); }}>
       <div className="stage" aria-hidden="true"><canvas ref={canvas} /><canvas ref={fade} className="fade" /></div>
       <div className="front" inert={!!open}>
-        <Index list={list} small={small} />
+        <Index list={list} small={small} apart={(id) => { split.current = true; openProject(id); }} />
         {!small && (
           <section className="preview" aria-label="Preview">
             <div className="space" onClick={() => { if (moved.current < 5) openProject(p.id); }} />
             {flat && <img className="flatart" key={p.id} src={asset(poster(p.id))} alt="" />}
             <div className="caption" key={`c${p.id}`}>
               <h2>{p.title}</h2><p>{p.summary}</p>
-              <div className="more"><button type="button" className="view" onClick={() => openProject(p.id)}>View Project</button>{p.technologies && <span>{p.technologies.slice(0, 4).join(', ')}</span>}</div>
+              <div className="more"><button type="button" className="view" onClick={() => openProject(p.id)}>View Project</button><Links p={p} /></div>
+              <Apart p={p} stage={stage} />
             </div>
           </section>
         )}

@@ -114,16 +114,32 @@ function wheel() {
   return h;
 }
 
+/** Corrugated cardboard: [face, cut edge]. For flat shapes extruded without a bevel. */
+export function cardboard(depth = 0.07) {
+  const face = canvasTexture(512, 512, (g, w, h) => {
+    const r = rng(6); g.fillStyle = '#b58a5c'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 8) { g.fillStyle = y % 16 ? 'rgba(84,54,26,.10)' : 'rgba(255,226,182,.07)'; g.fillRect(0, y, w, 8); }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = r() > 0.5 ? 'rgba(70,42,20,.16)' : 'rgba(255,232,200,.13)'; g.fillRect(r() * w, r() * h, 1 + r() * 7, 1); }
+  });
+  const edge = canvasTexture(256, 64, (g, w, h) => {
+    g.fillStyle = '#4e351d'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d3a874'; g.lineWidth = 9;
+    g.beginPath(); for (let x = 0; x <= w; x += 4) g.lineTo(x, h / 2 + Math.sin((x / w) * Math.PI * 8) * h * 0.32); g.stroke();
+    g.fillStyle = '#c99d69'; g.fillRect(0, 0, w, 9); g.fillRect(0, h - 9, w, 9);
+  });
+  face.wrapS = face.wrapT = edge.wrapS = edge.wrapT = THREE.RepeatWrapping; face.repeat.set(0.55, 0.55); edge.repeat.set(2.4, 1 / depth);
+  return [std(0xffffff, 0.93, 0, { map: face }), std(0xffffff, 0.95, 0, { map: edge })];
+}
+
 export function makeRobot() {
   const g = new THREE.Group();
-  const plate = std(0x7d838c, 0.32, 1), plateDark = std(0x4b4f57, 0.38, 1);
-  const holes = (s) => { for (const x of [-0.72, 0.72]) for (const y of [-1.1, -0.55, 0, 0.55, 1.1]) s.holes.push(new THREE.Path().absarc(x, y, 0.05, 0, 7, true)); s.holes.push(new THREE.Path().absarc(0, 0.95, 0.14, 0, 7, true)); return s; };
+  // The body is a shallow box cut from corrugated cardboard and held with masking tape.
+  const card = cardboard(), tape = std(0xe3d6b4, 0.8), sheet = (shape) => mesh(extrude(shape, 0.07, 0), card);
   const parts = [];
   const add = (name, obj, home, away, delay = 0) => {
     const h = new THREE.Group(); h.add(obj); h.userData = { name, home: new THREE.Vector3(...home), away: new THREE.Vector3(...away), delay };
     h.position.copy(h.userData.home); g.add(h); parts.push(h); return h;
   };
-  add('Lower deck', flat(mesh(extrude(holes(roundRect(1.8, 2.7, 0.22)), 0.06, 0.012), plateDark)), [0, 0.62, 0], [0, -0.35, 0], 0);
+  add('Cardboard base', flat(sheet(roundRect(1.8, 2.7, 0.02))), [0, 0.62, 0], [0, -0.35, 0], 0);
   const caster = new THREE.Group();
   caster.add(cyl(0.2, 0.1, metal.dark(), 0, 0.18, 0, { axis: 'y' }), mesh(new THREE.SphereGeometry(0.17, 32, 20), metal.chrome(), 0, 0.02, 0));
   add('Caster', caster, [0, 0.17, -1.0], [0, -1.7, -1.5], 0.05);
@@ -134,8 +150,15 @@ export function makeRobot() {
   bat.add(slab(1.22, 1.16, 0.3, 0.06, std(0x141518, 0.6), 0, 0, 0, 0.02));
   for (let i = 0; i < 4; i++) bat.add(cyl(0.14, 1.0, i % 2 ? metal.dark() : std(0xb8742f, 0.35, 0.8), -0.44 + i * 0.293, 0, 0.27, { axis: 'y' }), cyl(0.05, 0.04, metal.chrome(), -0.44 + i * 0.293, i % 2 ? 0.52 : -0.52, 0.27, { axis: 'y' }));
   add('Battery pack', flat(bat), [0, 0.7, -0.45], [0, 0.55, -2.3], 0.3);
-  for (const [x, z] of [[-0.72, 1.1], [0.72, 1.1], [-0.72, -1.1], [0.72, -1.1]]) add('', cyl(0.05, 0.56, metal.brass(), 0, 0.28, 0, { axis: 'y', seg: 6 }), [x, 0.68, z], [x * 1.5, 0.75, z * 1.35], 0.38);
-  add('Upper deck', flat(mesh(extrude(holes(roundRect(1.8, 2.7, 0.22)), 0.06, 0.012), plate)), [0, 1.24, 0], [0, 1.65, 0], 0.46);
+  // Four walls, one with a torn corner, then the lid that carries the board.
+  const wall = (w, torn) => { const s = new THREE.Shape(), h = 0.55; s.moveTo(-w / 2, 0).lineTo(w / 2, 0).lineTo(w / 2, h); if (torn) s.lineTo(w * 0.32, h).lineTo(w * 0.28, h - 0.1).lineTo(w * 0.19, h - 0.06).lineTo(w * 0.15, h); s.lineTo(-w / 2, h).closePath(); return sheet(s); };
+  const side = (x) => { const o = wall(2.7, x > 0); o.rotation.y = Math.PI / 2; o.position.x = -0.035; const h = new THREE.Group(); h.add(o); for (const z of [-0.8, 0.75]) h.add(box(0.012, 0.34, 0.2, tape, Math.sign(x) * 0.042, 0.4, z)); return h; };
+  add('', side(-0.865), [-0.865, 0.69, 0], [-2.0, 0.75, 0], 0.38); add('', side(0.865), [0.865, 0.69, 0], [2.0, 0.75, 0], 0.38);
+  const end = (z) => { const o = wall(1.66, z < 0); o.position.z = -0.035; const h = new THREE.Group(); h.add(o); return h; };
+  add('', end(1.31), [0, 0.69, 1.31], [0, 0.75, 2.2], 0.42); add('', end(-1.31), [0, 0.69, -1.31], [0, 0.75, -3.1], 0.42);
+  const lid = new THREE.Group(); lid.add(flat(sheet(roundRect(1.86, 2.76, 0.02))));
+  for (const [x, z, a] of [[-0.78, 1.0, 0.2], [0.8, -0.7, -0.12], [-0.7, -1.12, 0.5]]) { const t = box(0.34, 0.012, 0.17, tape, x, 0.077, z); t.rotation.y = a; lid.add(t); }
+  add('Cardboard body', lid, [0, 1.24, 0], [0, 1.65, 0], 0.46);
   const board = uno();
   board.rotation.y = Math.PI / 2;
   add('Arduino Uno', board, [0, 1.4, -0.35], [0, 3.35, -0.35], 0.6);

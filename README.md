@@ -19,4 +19,4 @@ The homepage, The Creative Workbench, is React, TypeScript, React Three Fiber, G
 - The Engineering Archive is in `src/archive/`; the Music film is `src/pages/music.js`; the scroll engine is `src/core/stage.js`; the 3D models are in `src/models/`
 
 Nothing plays sound until a visitor asks. With reduced motion turned on, scenes step between still frames.
-The screens beside the software projects are illustrations, except systemCleaner, which shows code from its repository. The printed gears are a redraw of the 2021 acrylic sculpture.
+The screens beside the software projects are illustrations, except systemCleaner, which shows code from its repository. The planter, organizer, bust and pedalboard are Nethan's own 3D models.
