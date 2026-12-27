@@ -154,6 +154,7 @@ const glow = track([[0, [122, 48, 22]], [0.3, [104, 38, 18]], [0.55, [92, 34, 18
 const title = letters($('.title')), kits = $$('.kit').map((el, i) => ({ el, l: letters($('h3', el)), a: [0.205, 0.37, 0.535, 0.695, 0.855][i], z: [0.33, 0.5, 0.655, 0.815, 1.2][i] }));
 const Y = [$('.y1'), $('.y2')].map((el) => ({ el, l: letters($('b', el)) })), enter = $('.enter');
 const tl = decks.map((d) => letters($('h2', d.el)));
+const me = { el: $('.me'), img: $('.me img'), words: $('.me div') };
 let lastPluck = 0;
 
 S.add((t, dt) => {
@@ -183,7 +184,7 @@ S.add((t, dt) => {
     listen(d); str.forEach((s, j) => { s.amp = Math.max(s.amp, d.bands[j] * 0.034); });
     S.shoot(i ? [lerp(0.9, -0.6, k), lerp(-1.6, 0.3, k), 2.3] : [lerp(-0.7, 0.7, k), lerp(1.5, 2.7, k), 1.75], [0, i ? lerp(-0.7, 0.8, k) : lerp(2.2, 3.5, k), 0], { roll: i ? -1.25 : 1.3, fit: 0.2, drift: 0.04 });
   } else if (at === 'next') {
-    const k = seg(n, 0, 0.9, inOut); S.shoot([0, 0, lerp(6.4, 0.55, k)], [0, 0, -1], { roll: lerp(0.5, 0, k), fit: 0.6 * (1 - k), drift: 0.02 });
+    const k = seg(n, 0, 0.8, inOut); S.shoot([0, 0, lerp(6.4, -0.35, k)], [0, 0, -1], { roll: lerp(0.5, 0, k), fit: 0.6 * (1 - k), drift: 0.02 });
   }
   scene.environmentIntensity = at === 't1' || at === 't2' ? 0.34 : at === 'strings' ? lerp(0.42, 1, seg(p, 0.05, 0.3)) : 1; lampLight.intensity = at === 't1' || at === 't2' ? 120 + (decks[at === 't1' ? 0 : 1].bands[2] || 0) * 260 : 420 * (at === 'strings' ? lerp(0.4, 1, seg(p, 0.05, 0.3)) : at === 'next' ? 1 - seg(n, 0.4, 0.9) * 0.8 : 1);
   acoustic.userData.tick(t, dt); electric.userData.tick(t, dt);
@@ -212,7 +213,10 @@ S.add((t, dt) => {
     wave(d, t, smoothstep(clamp(inn * 1.5 - 0.5)));
     tl[i].forEach((s, j) => { const b = d.bands[j % 6]; s.style.transform = `translateY(${(1 - smoothstep(clamp(inn * 1.8 - 0.5 - j * 0.02))) * (j % 2 ? 1.1 : -1.1) - b * 0.05}em)`; });
   });
-  const on = $('.onward'), z = seg(n, 0.42, 0.85); on.style.fontStretch = `${lerp(62, 100, z)}%`; show(on, z, null);
+  // Out of the sound hole comes the player: the picture opens as the same circle.
+  const z = seg(n, 0.5, 0.8, inOut), w = seg(n, 0.72, 0.88); show(me.el, z > 0 ? 1 : 0, null);
+  me.img.style.clipPath = `circle(${z * 82}% at 50% 46%)`; me.img.style.transform = `scale(${lerp(0.8, 1, z)})`;
+  me.words.style.opacity = w; me.words.style.transform = `translateX(${(1 - w) * -50}px)`;
 });
 const smoothstep = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 

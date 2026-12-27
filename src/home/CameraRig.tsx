@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { pointer } from '../core/stage.js';
 import { film, INSIDE } from './film';
-import { cover, FOV, hallCamera } from './Gallery';
+import { cover, portraitCamera } from './Portrait';
 import { camera, SCREEN } from './shots';
 
 /** Where the lens is focused and how strongly the rest falls away. Read by Post. */
@@ -13,7 +13,7 @@ export const afterCamera = new Set<(c: THREE.PerspectiveCamera) => void>();
 
 /** One camera for the whole film. Scroll time in, position, aim, focal length and focus out. */
 export function CameraRig({ room, still }: { room: React.RefObject<THREE.Group | null>; still: boolean }) {
-  const studio = useMemo(camera, []), hall = useMemo(hallCamera, []);
+  const studio = useMemo(camera, []), hall = useMemo(portraitCamera, []);
   const v = useMemo(() => ({ at: new THREE.Vector3(), f: new THREE.Vector3(), d: new THREE.Vector3(), x: 0, y: 0 }), []);
   useFrame(({ camera: cam, size, scene }, dt) => {
     const c = cam as THREE.PerspectiveCamera, t = film.t, aspect = size.width / size.height, inside = t >= INSIDE[0] && t < INSIDE[1];
@@ -36,6 +36,5 @@ export function CameraRig({ room, still }: { room: React.RefObject<THREE.Group |
     v.f.set(...f.focus); focus.distance = Math.max(0.05, v.f.sub(c.position).dot(c.getWorldDirection(v.d))); focus.blur = focus.off ? 0 : f.blur;
     afterCamera.forEach((fn) => fn(c));
   }, -1);
-  void FOV;
   return null;
 }

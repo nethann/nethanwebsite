@@ -1,7 +1,7 @@
 :root { --ground: #1a0805; --ink: #f8e9d6; --mark: #ffb273; }
 .music { background: radial-gradient(110vmax 80vmax at var(--gx, 64%) 36%, var(--glow, #6e2a14), var(--ground) 64%) fixed; }
-h1, h2, h3, .year b, .onward, #key, .channels a { font-variation-settings: 'opsz' 19; }
-h1, h2, h3, .year b, .onward { font-family: var(--serif); font-style: italic; font-weight: 500; }
+h1, h2, h3, .year b, #key, .channels a { font-variation-settings: 'opsz' 19; }
+h1, h2, h3, .year b { font-family: var(--serif); font-style: italic; font-weight: 500; }
 .title { left: 0.02em; bottom: clamp(20px, 5vh, 60px); padding: 0 0.1em; font-size: clamp(120px, 31vw, 600px); line-height: 0.74; letter-spacing: -0.045em; pointer-events: none; }
 .lead { right: var(--gutter); bottom: clamp(98px, 14vh, 130px); max-width: 22ch; text-align: right; }
 .sound { right: var(--gutter); bottom: clamp(30px, 6vh, 60px); display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 550; }
@@ -37,7 +37,10 @@ time { font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; 
 .channels a { display: block; width: fit-content; max-width: 100%; font-family: var(--serif); font-style: italic; font-size: clamp(50px, 11.4vw, 220px); line-height: 1; letter-spacing: -0.035em; transition: letter-spacing 0.6s cubic-bezier(0.2, 0.9, 0.2, 1), color 0.3s; }
 .channels a:nth-child(2) { margin-left: auto; } .channels a:hover { letter-spacing: -0.005em; color: var(--mark); }
 .channels p { color: var(--soft); margin-top: 24px; }
-.onward { inset: 0; display: grid; place-items: center; font-family: var(--sans); font-style: normal; font-weight: 340; font-size: clamp(52px, 12vw, 220px); letter-spacing: -0.045em; line-height: 1; }
+.me { inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(28px, 7vw, 130px); align-items: center; padding: 74px var(--gutter) 60px; }
+.me img { order: 2; height: min(72vh, 820px); width: auto; }
+.me h2 { font-size: clamp(56px, 8.6vw, 170px); line-height: 0.9; letter-spacing: -0.035em; margin-bottom: 0.3em; }
+.me p { max-width: 30ch; }
 .colophon { left: var(--gutter); bottom: 22px; min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-width: 1240px) { .title { font-size: 26vw; } }
 @media (max-width: 800px) {
@@ -46,6 +49,7 @@ time { font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; 
   .track .pin, .track.flip .pin { grid-template-columns: minmax(0, 1fr); align-content: end; gap: 22px; padding: 74px var(--gutter) 28px; }
   .track.flip .film { order: 0; } .film { height: 52vh; justify-self: center; } .track.flip .film { justify-self: end; } .track:not(.flip) .film { justify-self: start; }
   .deck h2 { font-size: 13vw; margin-bottom: 0.1em; } .ctl { margin-top: 12px; gap: 14px; } .play { width: 62px; height: 62px; } .play svg { width: 36px; } .wave { height: 72px; }
+  .me { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 26px; } .me img { order: 0; height: min(50vh, 105vw); } .me h2 { font-size: 16vw; margin-bottom: 0.2em; }
   .keygen { grid-template-columns: minmax(0, 1fr); } #key { font-size: 19vw; }
 }
 

@@ -43,7 +43,7 @@ export function Home() {
     // Design aid: with #still the loop is off and __at(t) draws the film at time t.
     if (still()) Object.assign(window, { __at: (t: number) => { st.disable(false); tl.progress(t / 100); (window as { __draw?: () => void }).__draw?.(); } });
     // Links inside a scene bring that scene into view when they receive keyboard focus.
-    const at: Record<string, number> = { enter: 0, build: 0.255, express: 0.5, capture: 0.665, finish: 1 };
+    const at: Record<string, number> = { enter: 0, build: 0.255, express: 0.5, capture: 0.665, me: 0.795, finish: 1 };
     const go = (y: number, now = false) => (lenis ? lenis.scrollTo(y, { immediate: now, duration: 1.6 }) : scrollTo(0, y));
     const place = (k: string) => track.current.offsetTop + (track.current.offsetHeight - innerHeight) * at[k];
     const focus = (e: FocusEvent) => { const s = (e.target as HTMLElement).closest?.('.scene'); if (s && (e.target as HTMLElement).matches(':focus-visible')) go(place(s.classList[1]), true); };

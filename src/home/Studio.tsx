@@ -6,7 +6,7 @@ import { CameraLens } from './CameraLens';
 import { CameraRig, focus } from './CameraRig';
 import { Enclosure } from './Enclosure';
 import { Environment, Equipment, useStudio } from './Environment';
-import { Gallery } from './Gallery';
+import { Portrait } from './Portrait';
 import { Guitar } from './Guitar';
 import { captureRoom } from './light';
 import { Lighting } from './Lighting';
@@ -83,7 +83,7 @@ export function Studio({ still, onReady, onFail }: { still: boolean; onReady: ()
           <CameraLens />
           <Waves />
         </group>
-        <Gallery />
+        <Portrait />
         <Ready on={on} room={room} onReady={ready} />
       </Suspense>
       <Lighting on={on} />

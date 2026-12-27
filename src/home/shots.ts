@@ -13,7 +13,7 @@ export const LENS = 0.36;
 export const IRIS = MOUNT.clone().addScaledVector(AXIS, 1.55).setY(1.2);
 /** The monitor's picture. */
 export const SCREEN = { w: 5.96, h: 3.3525, at: new THREE.Vector3(10.1, 3.08, -2.7), n: new THREE.Vector3(-0.2414, 0.0698, 0.9679).normalize() };
-/** The gallery is far below the studio, where nothing else is in view. */
+/** The portrait hangs far below the studio, where nothing else is in view. */
 export const HALL = new THREE.Vector3(0, -400, 0);
 
 type V = [number, number, number];

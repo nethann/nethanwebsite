@@ -14,6 +14,11 @@ export const pictures = {
   prints: { photo_carousel: 'carousel', photo_road: 'road', photo_geese: 'geese', photo_ridge: 'ridge', photo_elder: 'elder' },
   /** Framed on the wall. */
   frames: { photo_bridge: 'bridge', photo_village: 'village' },
-  /** Seen through the lens, in order. The last one becomes the picture on the monitor. */
-  gallery: ['carousel', 'bridge', 'pool', 'bear', 'ridge', 'strip', 'driftwood', 'village'],
 } as const;
+
+/**
+ * The picture of Nethan behind the lens, which is also the picture on the monitor afterwards.
+ * `film` is a softer copy for the 3D scene, whose film look adds contrast (`-l.jpg` 2400 px, `-m.jpg` 1280 px).
+ * `ratio` is width divided by height; `eyes` is where the face sits, from 0 (top) to 1 (bottom).
+ */
+export const me = { id: 'portrait', film: 'studio/me', alt: 'Nethan Nagendran, half lit by a window', ratio: 2 / 3, eyes: 0.42 };

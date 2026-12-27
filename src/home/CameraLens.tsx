@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { makeLens } from '../models/lens.js';
-import { pictures } from './config';
+import { me } from './config';
 import { shadowTexture } from './Enclosure';
 import { film } from './film';
 import { litAll } from './light';
@@ -22,15 +22,15 @@ export function CameraLens() {
   const shade = useRef<THREE.Mesh>(null!), beam = useRef<THREE.ShaderMaterial>(null!), view = useRef<THREE.ShaderMaterial>(null!);
   const blob = useMemo(() => shadowTexture(0.56), []);
   const gl = useThree((s) => s.gl);
-  // Behind the iris is the first photograph, drawn as if the gallery were already there.
-  const first = useMemo(() => picture(`photos/${pictures.gallery[0]}-${settings.size}.jpg`, { flip: true }), []);
-  const u = useMemo(() => ({ map: { value: first }, uRes: { value: new THREE.Vector2(1, 1) }, uIn: { value: 0 }, uAspect: { value: 1.25 } }), [first]);
+  // Behind the iris is the portrait, drawn as if the camera were already in front of it.
+  const first = useMemo(() => picture(`${me.film}-${settings.size}.jpg`, { flip: true }), []);
+  const u = useMemo(() => ({ map: { value: first }, uRes: { value: new THREE.Vector2(1, 1) }, uIn: { value: 0 }, uAspect: { value: me.ratio }, uEyes: { value: 0.5 - me.eyes } }), [first]);
   const portal = useMemo(() => {
     const m = new THREE.Mesh(new THREE.CircleGeometry(0.72, 72), new THREE.ShaderMaterial({
       uniforms: u, vertexShader: 'varying vec2 p; void main(){ p = position.xy / .72; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `uniform sampler2D map; uniform vec2 uRes; uniform float uIn, uAspect; varying vec2 p;
+      fragmentShader: `uniform sampler2D map; uniform vec2 uRes; uniform float uIn, uAspect, uEyes; varying vec2 p;
         void main(){ vec2 s = gl_FragCoord.xy / uRes; float a = uRes.x / uRes.y; vec2 k = a > uAspect ? vec2(1., uAspect / a) : vec2(a / uAspect, 1.);
-          vec2 q = (s - .5) * k + .5; vec2 inv = .5 + p * .42 * (1. + .25 * dot(p, p)); // while small, the whole picture sits in the glass
+          vec2 q = (s - .5) * k + vec2(.5, .5 + min(uEyes, (1. - k.y) * .5)); vec2 inv = vec2(.5, .5 + uEyes) + p * vec2(.46, .46 * uAspect) * (1. + .08 * dot(p, p)); // while small, the face sits in the glass
           vec3 c = texture2D(map, mix(inv, q, uIn)).rgb; c *= mix(1. - .75 * smoothstep(.55, 1., length(p)), 1., uIn);
           gl_FragColor = vec4(c * .9, 1.);
           #include <tonemapping_fragment>

@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { links } from './config';
+import { links, me } from './config';
 
 const L = ({ children }: { children: string }) => (
   <>{children.split(' ').map((w, i) => <Fragment key={i}>{i > 0 && ' '}<span className="w">{[...w].map((c, k) => <span className="l" key={k}>{c}</span>)}</span></Fragment>)}</>
@@ -34,10 +34,16 @@ export function Overlay() {
         <p>Finding extraordinary moments in the ordinary.</p>
         <a className="on" href="./photography/"><span>Explore Photography</span></a>
       </section>
+      <section className="scene me" aria-label="About Nethan">
+        <img src={`./photos/${me.id}-m.jpg`} alt={me.alt} width="853" height="1280" loading="lazy" />
+        <div>
+          <h2>I'm Nethan.</h2>
+          <p>A Computer Science student exploring the intersection of engineering, technology, music, and visual storytelling.</p>
+        </div>
+      </section>
       <section className="scene finish" id="contact" aria-label="Contact">
         <h2><span className="line"><span>Different mediums.</span></span> <span className="line"><span>One curiosity.</span></span></h2>
         <div className="foot">
-          <p>I'm Nethan Nagendran, a Computer Science student exploring the intersection of engineering, technology, music, and visual storytelling.</p>
           <ul className="links">{end.map(([n, h]) => <li key={n}><a href={h} rel="me">{n}</a></li>)}</ul>
         </div>
       </section>

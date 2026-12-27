@@ -20,10 +20,10 @@ The desk is 2.8 m of dark walnut, read left to right.
 | 14 to 38 | Enclosure lifts, opens along one axis, is annotated, closes | Arc around the enclosure | Lamp at full, a little daylight | "I build." assembled from two halves |
 | 38 to 60 | Along the strings, then back as sound crosses the room | Rises along the neck, 25 cm from the strings | Lamp falls, amber rises | "I express." swings letter by letter |
 | 60 to 74 | The sound leads to the camera; lens leaves the mount and opens; light bends through it | Side view, round to the front, through the iris | Amber falls, daylight rises | "I capture." is pulled into focus |
-| 74 to 85 | Large photographs in the dark | Glides past, stops on the last | The photographs only | None |
-| 85 to 100 | The last photograph turns out to be the monitor; pull back to the whole desk | From the screen to a high wide view | All three groups | "Different mediums. One curiosity.", introduction, links |
+| 74 to 85 | Nethan's portrait, first filling the view, then beside a short introduction | Backs out, drifts, goes in again | The portrait only | "I'm Nethan." is uncovered from the side of the portrait |
+| 85 to 100 | The portrait turns out to be the monitor; pull back to the whole desk | From the screen to a high wide view | All three groups | "Different mediums. One curiosity.", links |
 
-The two joins (into and out of the gallery) are matched: the same picture fills the frame on both sides.
+The two joins (into and out of the portrait) are matched: the same picture fills the frame on both sides.
 
 ## Type
 
@@ -33,12 +33,12 @@ Archivo for the name and headings (heavy to build, light to capture), Bodoni Mod
 
 | File in src/home | Job |
 | --- | --- |
-| `config.ts` | Links and photographs to replace |
+| `config.ts` | Links, photographs and the portrait to replace |
 | `film.ts` | GSAP timeline: light, lens, enclosure, sound |
 | `words.ts` | GSAP timeline: type |
 | `shots.ts`, `CameraRig.tsx` | Camera path and focus |
 | `Environment.tsx` | Desk, wall, and everything that stands still |
-| `Enclosure.tsx`, `Guitar.tsx`, `Waves.tsx`, `CameraLens.tsx`, `Gallery.tsx` | What moves |
+| `Enclosure.tsx`, `Guitar.tsx`, `Waves.tsx`, `CameraLens.tsx`, `Portrait.tsx` | What moves |
 | `Lighting.tsx`, `light.ts` | Live lights, baked light, reflections |
 | `materials.ts` | Every surface, by name |
 | `Post.tsx` | Depth of field, vignette, grain |
