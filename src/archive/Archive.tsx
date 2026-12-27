@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as P } from 'react';
 import { asset } from '../photography/asset';
-import { Apart, Detail, Links } from './Detail';
+import { Apart, Detail, Links, Tags } from './Detail';
 import { Index } from './Index';
 import { byId, poster, projects } from './projects';
 import { close, get, matching, open as openProject, set, useView } from './state';
@@ -39,7 +39,7 @@ export function Archive() {
   // The caption is taller for some projects than for others, which moves the space above it.
   useEffect(() => { const el = root.current.querySelector('.preview .space'); if (!stage || !el) return; const o = new ResizeObserver(() => place()); o.observe(el); return () => o.disconnect(); }, [stage, small, place]);
 
-  // What is on the bench, and what will probably be asked for next.
+  // What is in the studio, and what will probably be asked for next.
   useEffect(() => {
     if (!stage || (small && !open)) return;
     let on = true; place();
@@ -87,9 +87,9 @@ export function Archive() {
             <div className="space" onClick={() => { if (moved.current < 5) openProject(p.id); }} />
             {flat && <img className="flatart" key={p.id} src={asset(poster(p.id))} alt="" />}
             <div className="caption" key={`c${p.id}`}>
-              <h2>{p.title}</h2><p>{p.summary}</p>
-              <div className="more"><button type="button" className="view" onClick={() => openProject(p.id)}>View Project</button><Links p={p} /></div>
-              <Apart p={p} stage={stage} />
+              <h2>{p.title}</h2>
+              <div className="about"><p>{p.summary}</p><Tags p={p} /></div>
+              <div className="more"><button type="button" className="view" onClick={() => openProject(p.id)}>View Project</button><Links p={p} /><Apart p={p} stage={stage} /></div>
             </div>
           </section>
         )}

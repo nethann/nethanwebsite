@@ -13,6 +13,8 @@ const Figure = ({ f, still }: { f: Picture | (Film & { film: true }); still: boo
   </figure>
 );
 
+/** The technologies, each on its own small plate. */
+export const Tags = ({ p }: { p: Project }) => (p.technologies?.length ? <ul className="tags" aria-label="Technologies">{p.technologies.map((t) => <li key={t}>{t}</li>)}</ul> : null);
 /** Where to find it: the live site, the source, downloads. */
 export function Links({ p }: { p: Project }) {
   const links = [...(p.live ? [p.live] : []), ...(p.repo && !p.repoPrivate ? [{ url: `https://github.com/${p.repo}`, label: 'Source on GitHub' }] : []), ...(p.links ?? [])];

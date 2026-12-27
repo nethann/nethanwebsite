@@ -3,7 +3,7 @@ import { clamp, seg, lerp, rng } from '../core/math.js';
 /* Four drawings, one per software project. Each takes a 0..1 progress, so the
    scroll position decides how far the program has run. */
 export const W = 1280, H = 800;
-const INK = '#eef0f1', DIM = 'rgba(238,240,241,.34)', MARK = '#ff8a4c';
+const INK = '#eef0f1', DIM = 'rgba(238,240,241,.34)', MARK = '#a8bcd0';
 const F = (s, w = 500, st = '') => `${w} ${s}px "Archivo Variable", sans-serif`;
 const ground = (g, a, b) => { const l = g.createLinearGradient(0, 0, W, H); l.addColorStop(0, a); l.addColorStop(1, b); g.fillStyle = l; g.fillRect(0, 0, W, H); };
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
@@ -26,7 +26,7 @@ function sermon(g, p) {
     g.strokeStyle = MARK; g.globalAlpha = 0.35; g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(sx, base - 90); g.lineTo(X, Y + HH); g.moveTo(sx + sw, base - 90); g.lineTo(X + WW, Y + HH); g.stroke(); g.globalAlpha = 1;
     g.save(); rr(g, X, Y, WW, HH, 16); g.clip();
-    const l = g.createLinearGradient(X, Y, X, Y + HH); l.addColorStop(0, ['#52606e', '#6b4a3a', '#3d5a58'][i]); l.addColorStop(1, '#15181d'); g.fillStyle = l; g.fillRect(X, Y, WW, HH);
+    const l = g.createLinearGradient(X, Y, X, Y + HH); l.addColorStop(0, ['#52606e', '#5a5568', '#3d5a58'][i]); l.addColorStop(1, '#15181d'); g.fillStyle = l; g.fillRect(X, Y, WW, HH);
     const cx = X + WW / 2 + Math.sin(p * 26 + i) * 13, cy = Y + HH * 0.36;
     g.fillStyle = '#0d0f12'; g.beginPath(); g.ellipse(cx, cy, 36 * k, 45 * k, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(cx, cy + 172 * k, 96 * k, 122 * k, 0, 0, 7); g.fill();
     g.strokeStyle = INK; g.lineWidth = 2.5; const q = 56 * k; // face box
@@ -65,13 +65,13 @@ function cleaner(g, p) {
   const cw = g.measureText('0').width, lh = 36, shown = seg(p, 0, 0.6, (x) => x) * code.length, at = Math.min(code.length - 1, Math.floor(seg(p, 0.6, 1, (x) => x) * 11) + 6);
   code.forEach((line, i) => {
     const y = 58 + i * lh, k = clamp(shown - i); if (k <= 0) return;
-    if (p > 0.6 && i === at) { g.fillStyle = 'rgba(255,138,76,.16)'; g.fillRect(0, y - lh / 2, W, lh); g.fillStyle = MARK; g.fillRect(0, y - lh / 2, 6, lh); }
+    if (p > 0.6 && i === at) { g.fillStyle = 'rgba(168,188,208,.16)'; g.fillRect(0, y - lh / 2, W, lh); g.fillStyle = MARK; g.fillRect(0, y - lh / 2, 6, lh); }
     g.fillStyle = 'rgba(238,240,241,.24)'; g.textAlign = 'right'; g.fillText(i + 41, 74, y); g.textAlign = 'left';
     const text = line.slice(0, Math.ceil(line.length * k));
     g.fillStyle = 'rgba(238,240,241,.82)'; g.fillText(text, 104, y);
     for (const m of text.matchAll(token)) {
-      const c = m[1] ? '#e9b58f' : m[2] ? MARK : m[3] ? '#9fb4c4' : '#ffffff';
-      const x = 104 + m.index * cw; g.clearRect; g.fillStyle = p > 0.6 && i === at ? '#33211a' : '#0f1113'; g.fillRect(x, y - 14, m[0].length * cw, 28); g.fillStyle = c; g.fillText(m[0], x, y);
+      const c = m[1] ? '#cdd9c9' : m[2] ? MARK : m[3] ? '#9fb4c4' : '#ffffff';
+      const x = 104 + m.index * cw; g.clearRect; g.fillStyle = p > 0.6 && i === at ? '#272c32' : '#0f1113'; g.fillRect(x, y - 14, m[0].length * cw, 28); g.fillStyle = c; g.fillText(m[0], x, y);
     }
   });
 }
@@ -101,13 +101,13 @@ function map(g, p) {
     g.save(); g.translate(610, 330); g.scale(z, z); rr(g, -128, -62, 256, 124, 12); g.fillStyle = '#f0b429'; g.fill(); g.clip();
     g.strokeStyle = '#14263f'; g.lineWidth = 15; for (let i = -9; i < 10; i++) { g.beginPath(); g.moveTo(i * 38 - 70, 80); g.lineTo(i * 38 + 70, -80); g.stroke(); } g.restore();
   }
-  if (re > 0) { path(detour, re, '#fff', 24); path(detour, re, '#c4501b', 13); }
+  if (re > 0) { path(detour, re, '#fff', 24); path(detour, re, '#2f6fa8', 13); }
   for (const q of [A, B]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(...q, 24, 0, 7); g.fill(); g.fillStyle = '#14263f'; g.beginPath(); g.arc(...q, 14, 0, 7); g.fill(); }
   g.restore();
 }
 
 function store(g, p) {
-  ground(g, '#2a1210', '#120808');
+  ground(g, '#24262b', '#111215');
   const pal = [['#e8c37a', '#7b2a1d'], ['#3f6f73', '#e8d9b8'], ['#d6502f', '#1c1b2b'], ['#e6e0d0', '#26323d'], ['#8c3a4a', '#efc9a0'], ['#2c3f63', '#e39a4a'], ['#c9b28a', '#3a2b22'], ['#567a5a', '#efe6cf'], ['#111418', '#d6502f'], ['#b9c4c9', '#6a2f25']];
   const shift = lerp(60, -150, p);
   for (let i = 0; i < 10; i++) {
@@ -121,7 +121,7 @@ function store(g, p) {
     if (i % 5 === 4) { g.beginPath(); g.arc(cx - 34, cy, 56, 0, 7); g.arc(cx + 34, cy, 56, 0, 7); g.fill('evenodd'); }
     g.globalAlpha = k * 0.85; g.fillRect(x + 22, y + h - 48, w * 0.5, 9); g.fillRect(x + 22, y + h - 30, w * 0.3, 6); g.restore(); g.globalAlpha = 1;
     const stars = Math.min([5, 4, 5, 3, 4, 4, 5, 4, 3, 5][i], Math.floor(seg(p, 0.3 + i * 0.02, 0.6 + i * 0.02, (q) => q) * 6));
-    for (let s = 0; s < 5; s++) { g.fillStyle = s < stars ? '#f0b765' : 'rgba(255,255,255,.17)'; g.beginPath(); for (let q = 0; q < 10; q++) { const a2 = -Math.PI / 2 + (q * Math.PI) / 5, R = q % 2 ? 4.6 : 10.5; g.lineTo(x + 12 + s * 26 + Math.cos(a2) * R, y + h + 26 + Math.sin(a2) * R); } g.fill(); }
+    for (let s = 0; s < 5; s++) { g.fillStyle = s < stars ? '#ededea' : 'rgba(255,255,255,.17)'; g.beginPath(); for (let q = 0; q < 10; q++) { const a2 = -Math.PI / 2 + (q * Math.PI) / 5, R = q % 2 ? 4.6 : 10.5; g.lineTo(x + 12 + s * 26 + Math.cos(a2) * R, y + h + 26 + Math.sin(a2) * R); } g.fill(); }
   }
   [2, 5].forEach((i, n) => {
     const k = seg(p, 0.58 + n * 0.14, 0.76 + n * 0.14); if (k <= 0) return;
@@ -129,7 +129,7 @@ function store(g, p) {
     g.fillStyle = pal[i][0]; rr(g, x, y, 206 * s, 300 * s, 8); g.fill();
   });
   const k = seg(p, 0.5, 0.58), n = p > 0.9 ? 2 : p > 0.76 ? 1 : 0;
-  g.globalAlpha = k; g.fillStyle = INK; rr(g, 1034, 640, 186, 104, 52); g.fill(); g.strokeStyle = '#120808'; g.lineWidth = 6; g.beginPath(); g.moveTo(1066, 672); g.lineTo(1082, 672); g.lineTo(1094, 706); g.lineTo(1130, 706); g.lineTo(1138, 682); g.lineTo(1086, 682); g.stroke(); g.fillStyle = '#120808'; for (const x of [1100, 1126]) { g.beginPath(); g.arc(x, 720, 5, 0, 7); g.fill(); }
+  g.globalAlpha = k; g.fillStyle = INK; rr(g, 1034, 640, 186, 104, 52); g.fill(); g.strokeStyle = '#111215'; g.lineWidth = 6; g.beginPath(); g.moveTo(1066, 672); g.lineTo(1082, 672); g.lineTo(1094, 706); g.lineTo(1130, 706); g.lineTo(1138, 682); g.lineTo(1086, 682); g.stroke(); g.fillStyle = '#111215'; for (const x of [1100, 1126]) { g.beginPath(); g.arc(x, 720, 5, 0, 7); g.fill(); }
   g.font = F(46, 700); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(n, 1180, 695); g.globalAlpha = 1;
 }
 export const screens = { sermonsnips: sermon, systemcleaner: cleaner, gtwalkthrough: map, gtmoviestore: store };

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { asset } from '../photography/asset';
-import { Links } from './Detail';
-import { categories, poster, technologies, type Project } from './projects';
+import { Links, Tags } from './Detail';
+import { categories, category as categoryName, poster, technologies, type Project } from './projects';
 import { filter, get, open, set, useView } from './state';
 
 /** The list of projects. It scrolls on its own and remembers where it was. */
@@ -11,7 +11,7 @@ export function Index({ list, small, apart }: { list: Project[]; small: boolean;
   useLayoutEffect(() => { box.current.scrollTop = get().scroll; }, []);
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } box.current.scrollTop = 0; }, [category, query, tech]);
-  useEffect(() => { let t = 0; const el = box.current, f = () => { clearTimeout(t); t = window.setTimeout(() => set({ scroll: el.scrollTop }), 120); }; el.addEventListener('scroll', f, { passive: true }); return () => el.removeEventListener('scroll', f); }, []);
+  useEffect(() => { let t = 0, u = 0; const el = box.current, f = () => { el.classList.add('moving'); clearTimeout(t); clearTimeout(u); t = window.setTimeout(() => set({ scroll: el.scrollTop }), 120); u = window.setTimeout(() => el.classList.remove('moving'), 900); }; el.addEventListener('scroll', f, { passive: true }); return () => el.removeEventListener('scroll', f); }, []);
   useEffect(() => { const f = (e: globalThis.KeyboardEvent) => { if (e.key === '/' && !get().open && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) { e.preventDefault(); search.current.focus(); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
 
   // Arrow keys walk through the list from anywhere in it, and from the search field into it.
@@ -44,12 +44,12 @@ export function Index({ list, small, apart }: { list: Project[]; small: boolean;
                   onFocus={(e) => { if (!small && e.currentTarget.matches(':focus-visible')) set({ selected: p.id }); }}
                   onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (small) set({ selected: on ? '' : p.id }); else if (on && !e.detail) open(p.id); /* Enter */ else set({ selected: p.id }); }}
                   onDoubleClick={() => { if (!small) open(p.id); }}>
-                  <span className="name">{p.title}</span><span className="kind">{p.label}</span><span className="year">{p.year}</span>
+                  <span className="name">{p.title}</span><span className="kind">{categoryName(p)}</span><span className="year">{p.year}</span>
                 </a>
                 {small && on && (
                   <div className="peek">
                     <img className="slot" src={asset(poster(p.id))} alt="" width={1200} height={900} />
-                    <p>{p.summary}</p>
+                    <p>{p.summary}</p><Tags p={p} />
                     <div className="more"><button type="button" className="view" onClick={() => open(p.id)}>View Project</button>{p.exhibit.kind === 'model' && <button type="button" className="view" onClick={() => apart(p.id)}>Take apart</button>}<Links p={p} /></div>
                   </div>
                 )}
