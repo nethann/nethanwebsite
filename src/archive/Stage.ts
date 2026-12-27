@@ -203,7 +203,7 @@ export class Stage {
     const o = v.open, r = { x: mix(from.x, to.x, o), y: mix(from.y, to.y, o), w: mix(from.w, to.w, o), h: mix(from.h, to.h, o) };
     now.model?.explode?.(v.apart); const f = now.model?.frame, a = v.apart * v.apart * (3 - 2 * v.apart);
     const y = f ? mix(f.y, (f.apartY ?? f.y) + now.lift, a) : now.y, hx = f ? mix(f.r, (f.apartR ?? f.r) * (size.w < 860 ? 1.22 : 1), a) : now.half[0], hy = f ? hx * 0.86 : now.half[1];
-    const fill = now.flat ? 0.88 : 0.95, D = Math.max((hx * size.h) / (r.w * fill * TAN), (hy * size.h) / (r.h * fill * TAN)) / v.zoom;
+    const fill = now.flat ? 0.8 : 0.86, D = Math.max((hx * size.h) / (r.w * fill * TAN), (hy * size.h) / (r.h * fill * TAN)) / v.zoom;
     const sway = this.calm || this.touched || now.flat ? 0 : Math.sin(this.time * 0.35) * 0.09;
     now.root.rotation.y = v.yaw + sway + (1 - v.enter) * 0.2; now.root.position.y = now.lift * a;
     camera.position.set(0, y + Math.sin(v.pitch) * D, Math.cos(v.pitch) * D); camera.lookAt(0, y, 0);
