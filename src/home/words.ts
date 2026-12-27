@@ -19,7 +19,7 @@ export function words(tl: gsap.core.Timeline) {
   tl.set('.enter', { opacity: 0 }, 12.2);
   // Engineering: two halves close along a seam, and open again on the way out.
   // Hidden with opacity rather than visibility, so the links stay within reach of the keyboard.
-  gsap.set('.build, .express, .capture, .finish', { opacity: 0, pointerEvents: 'none' });
+  gsap.set('.build, .express, .capture, .me, .finish', { opacity: 0, pointerEvents: 'none' });
   vis('.build', 17, 37.4);
   tl.fromTo('.build .top', { xPercent: -34, clipPath: 'inset(-20% 100% 48% 0)' }, { xPercent: 0, clipPath: 'inset(-20% -5% 47% -5%)', duration: 4.4, ease: 'power3.out', immediateRender: true }, 17);
   tl.fromTo('.build .bot', { xPercent: 34, clipPath: 'inset(52% 0 -30% 100%)' }, { xPercent: 0, clipPath: 'inset(52% -5% -30% -5%)', duration: 4.4, ease: 'power3.out', immediateRender: true }, 17);
@@ -42,6 +42,11 @@ export function words(tl: gsap.core.Timeline) {
   tl.fromTo('.capture h2', { filter: 'blur(28px)', opacity: 0, scale: 1.16 }, { filter: 'blur(0px)', opacity: 1, scale: 1, duration: 3, ease: 'power2.out', immediateRender: true }, 62.5);
   tl.fromTo('.capture p, .capture .on', { filter: 'blur(12px)', opacity: 0 }, { filter: 'blur(0px)', opacity: 1, duration: 2, stagger: 0.7, ease: 'power2.out', immediateRender: true }, 64.2);
   tl.to('.capture h2, .capture p, .capture .on', { filter: 'blur(22px)', opacity: 0, scale: 1.1, duration: 2.3, ease: 'power2.in' }, 69.8);
+  // The introduction: uncovered from the side of the portrait, and covered again as the camera goes back in.
+  vis('.me', 75, 84);
+  tl.fromTo('.me h2', { clipPath: 'inset(-20% -5% -25% 100%)', x: 90 }, { clipPath: 'inset(-20% -5% -25% -5%)', x: 0, duration: 2.2, ease: 'power3.out', immediateRender: true }, 75.4);
+  tl.fromTo('.me p', { clipPath: 'inset(0 0 100% 0)', y: 24 }, { clipPath: 'inset(0 0 -10% 0)', y: 0, duration: 1.6, ease: 'power2.out', immediateRender: true }, 76.5);
+  tl.to('.me h2', { clipPath: 'inset(-20% 100% -25% -5%)', x: -60, duration: 1.7, ease: 'power2.in' }, 82).to('.me p', { opacity: 0, duration: 1.2 }, 82);
   // Pulling back.
   tl.set('.finish', { opacity: 1, pointerEvents: 'auto' }, 89.5);
   tl.fromTo('.finish .line > span', { yPercent: 112 }, { yPercent: 0, duration: 3.4, stagger: 1.3, ease: 'power3.out', immediateRender: true }, 90);

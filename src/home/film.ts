@@ -19,7 +19,7 @@ export const film = {
   desktop: 1,
 };
 
-/** When the camera is inside the lens, among the photographs. */
+/** When the camera is inside the lens, with the portrait. */
 export const INSIDE = [74, 85] as const;
 
 export function buildFilm() {
