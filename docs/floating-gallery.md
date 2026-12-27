@@ -7,18 +7,19 @@ date, collection, location and optional camera details. Empty fields are not sho
 
 - **Descriptions** only say what is in the picture. Replace them with the stories behind them.
 - **Dates and locations** are empty. The camera files say March 2026 but were edited in October 2025, so the camera's clock was wrong.
+- **Added December 2026**: 16 photographs (the green hills, beach, waterfalls, turtle, wooden house, vintage cars, bonfire, burger and monkey) and the Cars collection.
 - **Collections**: rename, reorder or extend the `collections` list. A new collection also needs a start distance in `layout.ts` (`first`).
 - **A new photograph** needs `public/photos/<id>-l.jpg` (up to 2400 px), `-m.jpg` (1280 px) and `-s.jpg` (560 px), an entry in `photos.ts`, and a place in `layout.ts`. In development the console names any photograph without a place.
 
 ## Space
 
-One dark hall, 141 units long, with a polished floor. The visitor's eye is at 0 and the floor at -3.7.
+One dark hall, 275 units long, with a polished floor. The visitor's eye is at 0 and the floor at -3.7.
 Each photograph has `[across, height, distance, printed height, turn]` in `layout.ts`. Printed heights run from 1.7
 (intimate, close to the path) to 8.2 (fills the screen). Every collection has small prints near the path and at least one large
 one that the path is aimed at and then swings around, so the scene is composed at each stop and not scattered.
-Eight prints have a pool of light on a wall behind them, which gives them a cast shadow. All of them have a reflection and a pool of light on the floor.
+Fourteen prints have a pool of light on a wall behind them, which gives them a cast shadow. All of them have a reflection and a pool of light on the floor.
 
-Order: Landscapes, Nature, Architecture, Street photography, Still life, Portraits, ending at the photographer.
+Order: Landscapes, Nature, Architecture, Cars, Street photography, Still life, Portraits, ending at the photographer.
 
 ## Camera
 
@@ -43,7 +44,7 @@ Bodoni Moda for the headline and titles (italic on hover and closing words), Arc
 
 ## Performance
 
-- 560 px files first, 1280 px within 30 units, 2400 px only for a selected photograph or the four that fill the screen. Large files are released afterwards.
+- 560 px files first, 1280 px within 30 units, 2400 px only for a selected photograph or the eight that fill the screen. Large files are released afterwards.
 - Photographs are not lit or tone mapped: light only lowers brightness in the gallery, and a selected photograph shows its file's own colors.
 - One blur pass. Resolution steps down by itself if frames run long. Phones start with smaller files and fewer samples.
 

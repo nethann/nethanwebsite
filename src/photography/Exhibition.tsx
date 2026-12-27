@@ -30,7 +30,7 @@ export function Outro() {
   return (
     <>
       <h2>Behind the camera</h2>
-      <p>Nethan Nagendran photographs with a Canon EOS R7.</p>
+      <p>Nethan Nagendran photographs with a Canon EOS R7 and an iPhone 14 Pro.</p>
       <nav aria-label="Continue"><a href="../engineering/">Engineering</a><a href="../music/">Music</a><a href="../">Home</a></nav>
     </>
   );
