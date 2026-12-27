@@ -54,7 +54,7 @@ export type Project = {
   specs?: [name: string, value: string][];
   gallery?: (Picture | (Film & { film: true }))[];
   /** 'owner/name'. Public repositories also show their language and last update from GitHub. */
-  repo?: string;
+  repo?: string; /** Leaves out the GitHub link until the repository is public. */ repoPrivate?: boolean;
   live?: { url: string; label: string };
   links?: { url: string; label: string }[];
   /** Files in public/, for example { file: 'archive/files/gear.stl', label: 'Gear, STL' }. */
@@ -88,7 +88,7 @@ export const projects: Project[] = [
     exhibit: { kind: 'screen', screen: 'sermonsnips', note: ILLUSTRATION },
     architecture: [{ step: 'Upload', detail: 'A file or a YouTube link' }, { step: 'Transcribe', detail: 'With each speaker told apart' }, { step: 'Find moments', detail: 'AI analysis, with an optional prompt' }, { step: 'Track faces', detail: 'A separate Python service' }, { step: 'Render', detail: 'FFmpeg, several clips at once' }],
     challenges: [{ problem: 'A wide church video has to become a tall clip.', solution: 'Speakers are matched to faces, and the crop follows the one who is talking.' }, { problem: 'Automatic framing sometimes picks the wrong person.', solution: 'Portrait clips are checked before delivery and rendered once more if they fail. A clip that still fails is held back.' }],
-    repo: 'nethann/SermonSnips', live: { url: 'https://sermonsnips.com', label: 'Visit sermonsnips.com' },
+    repo: 'nethann/SermonSnips', repoPrivate: true, live: { url: 'https://sermonsnips.com', label: 'Visit sermonsnips.com' },
   },
   {
     id: 'gear-sculpture', title: 'Gear Kinetic Sculpture', subtitle: 'Neighbors that turn in opposite directions', categories: ['fabrication'], label: 'Fabrication', year: '2021',
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     exhibit: { kind: 'screen', screen: 'reptrace', note: 'Illustration of the signal. The hardware is not shown yet.' },
     architecture: [{ step: 'Clip', detail: 'Senses the movement of the weight' }, { step: 'Firmware', detail: 'Finds reps, times and measures them' }, { step: 'Bluetooth LE', detail: 'One line of text per rep' }, { step: 'Phone app', detail: 'Live set, history and progress' }],
     specs: [['Lift machines', 'Travel in centimeters'], ['Arm machines', 'Swing in degrees'], ['After each set', 'Reps, average time and consistency']],
-    repo: 'nethann/RepTrace',
+    repo: 'nethann/RepTrace', repoPrivate: true,
   },
   {
     id: 'pyramid-lights', title: 'Pyramid Lights', subtitle: 'A laser-cut lamp with three patterns', categories: ['electronics', 'fabrication'], label: 'Electronics', year: '2020',

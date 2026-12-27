@@ -43,6 +43,7 @@ export default defineConfig({
   plugins: [react(), prerender, explicitIndex],
   define: { __PREVIEW__: JSON.stringify(!!process.env.PREVIEW) },
   build: {
+    outDir: 'build', // the folder the previous site used, so the hosting settings stay the same
     modulePreload: process.env.PREVIEW ? false : undefined,
     target: 'es2022',
     chunkSizeWarningLimit: 900,

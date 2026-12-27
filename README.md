@@ -5,7 +5,7 @@ The homepage, The Creative Workbench, is React, TypeScript, React Three Fiber, G
 
     npm install
     npm run dev        # http://localhost:5173
-    npm run build      # static site in dist/, works on any host
+    npm run build      # static site in build/, works on any host
 
 `npm run build:preview` writes links as `music/index.html` and folds the scripts into each page, for simple preview hosts.
 

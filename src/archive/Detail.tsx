@@ -15,11 +15,11 @@ const Figure = ({ f, still }: { f: Picture | (Film & { film: true }); still: boo
 
 /** Everything said about a project, apart from its hero. Sections without content are left out. */
 export function Story({ p, still = false }: { p: Project; still?: boolean }) {
-  const repo = useRepo(p.repo);
+  const source = p.repoPrivate ? undefined : p.repo, repo = useRepo(source);
   const pushed = repo && new Date(repo.pushed).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const pictures = [...(p.exhibit.kind === 'picture' ? p.exhibit.pictures.filter((x, _, all) => x.caption && all.length > 1) : []), ...(p.gallery ?? [])];
   const specs = [...(p.year ? [['Year', p.year]] : []), ...(p.status ? [['Status', p.status]] : []), ...(p.technologies?.length ? [['Made with', p.technologies.join(', ')]] : []), ...(p.specs ?? []), ...(repo ? [['Last update', pushed!]] : [])] as [string, string][];
-  const links = [...(p.live ? [p.live] : []), ...(p.repo ? [{ url: `https://github.com/${p.repo}`, label: 'Source on GitHub' }] : []), ...(p.links ?? [])];
+  const links = [...(p.live ? [p.live] : []), ...(source ? [{ url: `https://github.com/${source}`, label: 'Source on GitHub' }] : []), ...(p.links ?? [])];
   return (
     <>
       <div className="lead">

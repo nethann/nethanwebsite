@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { rolldown } from 'rolldown';
 
 for (const page of ['index.html', 'engineering/index.html', 'music/index.html', 'photography/index.html']) {
-  const file = resolve('dist', page);
+  const file = resolve('build', page);
   let html = await readFile(file, 'utf8');
   const src = html.match(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/)[1];
   const bundle = await rolldown({ input: resolve(dirname(file), src) });
@@ -18,9 +18,9 @@ for (const page of ['index.html', 'engineering/index.html', 'music/index.html', 
     .replace('</body>', () => `  <script type="module">${code}</script>\n  </body>`);
   await writeFile(file, html);
 }
-for (const f of await readdir('dist/assets')) if (f.endsWith('.js')) await rm(`dist/assets/${f}`);
+for (const f of await readdir('build/assets')) if (f.endsWith('.js')) await rm(`build/assets/${f}`);
 
 // The same host does not serve .glb files: carry the studio model as text.
-const model = (await readFile('dist/studio/studio.glb')).toString('base64');
-await writeFile('dist/studio/studio.json', JSON.stringify(model.match(/.{1,100000}/g)));
-await rm('dist/studio/studio.glb');
+const model = (await readFile('build/studio/studio.glb')).toString('base64');
+await writeFile('build/studio/studio.json', JSON.stringify(model.match(/.{1,100000}/g)));
+await rm('build/studio/studio.glb');
