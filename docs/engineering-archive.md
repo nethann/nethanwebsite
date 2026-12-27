@@ -4,17 +4,17 @@ The page at `/engineering`. An index on the left, one studio on the right, and a
 
 ## Decisions
 
-**Layout.** The window never scrolls. The index takes 38% (at least 360 px), the preview the rest. Rows are 45 px, so 13 to 18 fit on a laptop or desktop. Below 860 px the preview goes away and a tapped row opens in place.
+**Layout.** The window never scrolls. The index takes 30% (at least 330 px) and scrolls on its own, the showcase takes the rest, with title, text, technologies and buttons under the exhibit. Rows are 46 px; in a narrow index the category moves under the name. Below 860 px the showcase goes away and a tapped row opens in place.
 
-**Type.** Bodoni Moda for the page heading, project titles and section names. Archivo for everything that is read or pressed. The selected row grows wider and slightly heavier instead of changing color alone.
+**Look.** Neutral graphite: `#101114` page, `#151619` index, `#22252B` chosen row, `#EDEDEA` and `#92959C` text, `#292C31` lines, `#A8BCD0` accent. One sans-serif, Geist; Geist Mono for categories, years, technologies and part names.
 
-**Light.** One bench of dark brushed metal, one warm key lamp from the upper left, one copper rim lamp from behind, a dim glow on the wall. `moods` in `Stage.ts` sets the lamps for each category: low for software so that screens carry the scene, raking for electronics so that metal edges show, broad for fabrication. Nothing is lit blue.
+**Light.** The showcase is a photographer's studio, not a colored gradient: seamless paper that curves from floor to wall, a key lamp with soft shadows, a rim lamp from behind and a lamp on the wall. `lights.ts` holds nine set-ups (paper color, lamp positions, colors and strengths) and each project names one with `light`. They stay close to gray so that an object keeps its own colors. The index and the navigation never change.
 
 **Choreography.**
 
 | Action | What happens | Time |
 | --- | --- | --- |
-| Click a row | the old exhibit fades over the new one, which turns into place | 340 ms fade |
+| Click a row | the old exhibit and its light cross-fade into the new one, which turns into place | 760 ms |
 | Click a row whose model comes apart | the model arrives in pieces and assembles itself | 1.7 s |
 | Double-click a row, press Enter on it again, or View Project | the project opens | 850 ms |
 | Back to Archive | the reverse, and focus returns to the row | 650 ms |
@@ -31,7 +31,8 @@ With reduced motion everything changes at once.
 | File | Holds |
 | --- | --- |
 | `src/archive/projects.ts` | every project, in the order shown. **This is the file to edit.** |
-| `src/archive/Stage.ts` | the studio: lamps, bench, camera, exhibits, fades |
+| `src/archive/Stage.ts` | the studio: lamps, paper, camera, exhibits, fades |
+| `src/archive/lights.ts` | the lighting set-ups |
 | `src/archive/models.ts` | the interactive models, and their exploded views |
 | `public/archive/model/` | viewing copies of Nethan's own 3D models |
 | `src/archive/screens.ts` | the moving illustrations shown on the software screens |
@@ -45,13 +46,13 @@ Add an object to `projects` in `projects.ts`. Only these are required:
 
 ```ts
 {
-  id: 'lamp', title: 'Desk Lamp', categories: ['fabrication'], label: '3D print',
+  id: 'lamp', title: 'Desk Lamp', categories: ['fabrication'],
   summary: 'One sentence for the preview.',
   exhibit: { kind: 'picture', pictures: [{ src: 'archive/lamp.jpg', alt: 'What the picture shows' }] },
 }
 ```
 
-Everything else (`subtitle`, `year`, `overview`, `objective`, `process`, `challenges`, `architecture`, `parts`, `outcome`, `specs`, `gallery`, `repo`, `live`, `links`, `files`) is optional, and a section without content does not appear. Use `specs` for print time, filament or dimensions, and `files` for STL, STEP or 3MF downloads placed in `public/`.
+Everything else (`light`, `subtitle`, `year`, `overview`, `objective`, `process`, `challenges`, `architecture`, `parts`, `outcome`, `specs`, `gallery`, `repo`, `live`, `links`, `files`) is optional, and a section without content does not appear. Use `specs` for print time, filament or dimensions, and `files` for STL, STEP or 3MF downloads placed in `public/`.
 
 An exhibit is one of four kinds: `picture`, `film`, `screen` (a drawing function in `screens.ts`) or `model` (a function in `models.ts`).
 
@@ -63,4 +64,4 @@ To reorder or remove, move or delete the object. The list was tried with 143 pro
 
 ## What is real
 
-Texts, photos and films come from Nethan's repositories and earlier site. The Kintsugi planter, organizer, bust and pedalboard are Nethan's own models, simplified where needed; their sizes, filaments and print settings were read from the files. The robot, pyramid, AIY box and motor are redrawn in code from those photos and diagrams, and say so on the page. The software screens are illustrations, except systemCleaner, which shows its own code. No print times, materials or results were made up: those fields are empty until they are known.
+Texts, photos and films come from Nethan's repositories and earlier site. The Kintsugi planter, organizer, bust and pedalboard are Nethan's own models, simplified where needed; their sizes, filaments and print settings were read from the files. The robot, pyramid, and AIY box are redrawn in code from those photos and diagrams, and say so on the page. The software screens are illustrations, except systemCleaner, which shows its own code. No print times, materials or results were made up: those fields are empty until they are known.

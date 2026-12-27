@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { byId, projects, type CategoryId, type Project } from './projects';
+import { byId, category, projects, type CategoryId, type Project } from './projects';
 
 /**
  * Everything the visitor has chosen. The open project is in the address (#id), so it can be
@@ -18,7 +18,7 @@ export function set(v: Partial<View>) {
 export const useView = <T,>(pick: (v: View) => T) => useSyncExternalStore((f) => { heard.add(f); return () => heard.delete(f); }, () => pick(view), () => pick(fresh));
 
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const haystack = new Map(projects.map((p) => [p.id, fold([p.title, p.subtitle, p.label, p.year, p.status, p.summary, ...(p.technologies ?? []), ...(p.parts ?? [])].join(' '))]));
+const haystack = new Map(projects.map((p) => [p.id, fold([p.title, p.subtitle, category(p), p.year, p.status, p.summary, ...(p.technologies ?? []), ...(p.parts ?? [])].join(' '))]));
 export function matching({ category, query, tech }: Pick<View, 'category' | 'query' | 'tech'>): Project[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   return projects.filter((p) => (category === 'all' || p.categories.includes(category)) && (!tech || p.technologies?.includes(tech)) && words.every((w) => haystack.get(p.id)!.includes(w)));

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { cardboard, makeRobot, makeUno } from '../models/robot.js';
+import { makeRobot, makeUno } from '../models/robot.js';
 import { asset } from '../photography/asset';
-import { gear } from '../models/gears.js';
 import { box, cyl, extrude, mesh, metal, roundRect, slab, std, tube } from '../models/parts.js';
 import { rng } from '../core/math.js';
 
@@ -125,32 +124,6 @@ function aiy(): Model {
   };
 }
 
-/* ---------- the gear motor ---------------------------------------------------- */
-function motor(): Model {
-  const root = new THREE.Group(), g = new THREE.Group(), card = cardboard(0.15), dowel = std(0xd9b27c, 0.7), tape = std(0xe3d6b4, 0.8);
-  /** Each half of the housing is four sheets, glued. */
-  const half = (z: number) => { const h = new THREE.Group(); for (let i = 0; i < 4; i++) { const s = roundRect(2.5 - (i % 2) * 0.015, 1.5 - (i % 2) * 0.015, 0.2); for (const [x, y] of [[-1, 0.5], [-1, -0.5], [1, 0.5], [1, -0.5]]) s.holes.push(new THREE.Path().absarc(x, y, 0.07, 0, 7, true)); s.holes.push(new THREE.Path().absarc(-0.45, 0, 0.19, 0, 7, true)); h.add(mesh(extrude(s, 0.148, 0), card, 0, 0, -0.3 + i * 0.15)); } h.userData.z = z; return h; };
-  const back = half(-0.31), front = half(0.31);
-  for (const x of [-0.95, 0.75]) for (const s of [-1, 1]) front.add(box(0.3, 0.012, 0.42, tape, x, s * 0.752, 0));
-  const shaft = new THREE.Group(); shaft.add(cyl(0.17, 3.0, dowel, -0.45, 0, 0), box(0.24, 0.36, 0.5, dowel, -0.45, 0, 1.36));
-  const inner = new THREE.Group(), m = 0.052; // the reduction train between the halves
-  const cut = (n: number, d: number, o: object) => gear(n, m, d, card, { bevel: 0, ...o }) as THREE.Mesh;
-  inner.add(cut(24, 0.18, { style: 'spokes', holes: 5, bore: 0.2 }), cut(16, 0.18, { style: 'spokes', holes: 4, bore: 0.25 }), cut(9, 0.3, { style: 'none', bore: 0.3 }));
-  inner.children[0].position.set(-0.45, 0, -0.09); inner.children[1].position.set(-0.45 + 20 * m, 0, -0.09); inner.children[2].position.set(-0.45 + 32.6 * m, 0, -0.15);
-  const can = new THREE.Group(), disc = (x: number) => { const s = new THREE.Shape(); s.absarc(0, 0, 0.64, 0, 7); const o = mesh(extrude(s, 0.148, 0, 3, 48), card, x, 0, 0); o.rotation.y = Math.PI / 2; return o; };
-  can.add(cyl(0.6, 1.0, card[0], 1.95, 0, 0, { axis: 'x' }), disc(1.38), disc(2.4), cyl(0.13, 0.2, dowel, 2.6, 0, 0, { axis: 'x' }), cyl(0.08, 0.7, dowel, 1.1, 0, 0, { axis: 'x' }), cyl(0.607, 0.2, tape, 1.95, 0, 0, { axis: 'x' }));
-  const strap = mesh(extrude((() => { const s = roundRect(1.5, 1.5, 0.3); s.holes.push(roundRect(1.36, 1.36, 0.24) as unknown as THREE.Path); return s; })(), 0.148, 0), card); strap.rotation.y = Math.PI / 2; strap.position.x = 1.27;
-  g.add(back, front, shaft, inner, can, strap); g.position.set(-0.55, 0.78, 0); root.add(g);
-  const explode = (t: number) => { const k = ease(t); back.position.z = -0.31 - k * 1.15; front.position.z = 0.31 + k * 1.35; can.position.x = k * 0.95; strap.position.x = 1.27 + k * 0.4; inner.visible = t > 0.02; g.position.y = 0.78 + k * 0.45; };
-  explode(0);
-  let a = 0;
-  return {
-    root, frame: { y: 0.8, r: 2.2, apartY: 1.1, apartR: 3.0 }, yaw: 0.55, pitch: 0.24, explode,
-    tick: (_, dt) => { a += dt * 0.9; shaft.rotation.z = 0; shaft.children.forEach((c) => { c.rotation.z = a; }); inner.children[0].rotation.z = a; inner.children[1].rotation.z = -a * 1.5 + Math.PI / 16; inner.children[2].rotation.z = a * 2.67; },
-    labels: [{ text: 'Motor', at: can.children[0] }, { text: 'Reduction gears', at: inner.children[0] }, { text: 'Output shaft', at: shaft }],
-  };
-}
-
 /* ---------- Nethan's own printable models ------------------------------------- */
 type Packed = { name: string; pos: string; nor: string; idx: string; scale: number }[];
 const bytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
@@ -172,7 +145,7 @@ function filament(color: number, roughness: number, metalness = 0) {
   };
   return m;
 }
-/** `width` is the size on the bench, whatever the real size. */
+/** `width` is the size in the studio, whatever the real size. */
 async function print(name: string, width: number, mats: THREE.Material[], view: { yaw: number; pitch: number }): Promise<Model & { parts: THREE.Mesh[] }> {
   const geos = await load(name), root = new THREE.Group(), size = new THREE.Vector3(); 
   const parts = geos.map((g, i) => mesh(g, mats[i]) as THREE.Mesh), box3 = new THREE.Box3(); root.add(...parts); parts.forEach((p) => box3.expandByObject(p)); box3.getSize(size);
@@ -188,4 +161,4 @@ const organizer = () => print('organizer', 3.5, [filament(0x4f3a1e, 0.78)], { ya
 const bust = () => print('bust', 2.6, [filament(0xcfc3b0, 0.66)], { yaw: 0.35, pitch: 0.1 });
 const pedalboard = () => print('pedalboard', 3.3, [filament(0x2f2d2b, 0.6)], { yaw: 0.6, pitch: 0.42 });
 
-export const models: Record<string, () => Model | Promise<Model>> = { robot, pyramid, aiy, motor, kintsugi, organizer, bust, pedalboard };
+export const models: Record<string, () => Model | Promise<Model>> = { robot, pyramid, aiy, kintsugi, organizer, bust, pedalboard };

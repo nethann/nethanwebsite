@@ -5,11 +5,13 @@ import { lightTent } from '../core/stage.js';
 import { rng } from '../core/math.js';
 import { box, metal, slab, std } from '../models/parts.js';
 import { models, type Model } from './models';
+import { lights } from './lights';
 import { byId, type Exhibit } from './projects';
 import { screens, W as SW, H as SH } from './screens';
 
 /**
- * The studio: one bench, one set of warm lamps, one camera. Every project is an exhibit placed on it.
+ * The studio: one sweep of seamless paper, three lamps, one camera. Every project is an exhibit placed in it,
+ * and brings its own lighting from lights.ts.
  *
  * The canvas covers the whole window. The exhibit is centered in a rectangle (`from` in the archive, `to` in
  * the opened project) and `open` moves it from one to the other, so the same object travels between the views.
@@ -18,47 +20,46 @@ export type Rect = { x: number; y: number; w: number; h: number };
 type Item = { root: THREE.Object3D; half: [number, number]; y: number; lift: number; model?: Model; flat: boolean; yaw: number; pitch: number; begin?: () => void; end?: () => void; tick?: (t: number, dt: number) => boolean; dispose: () => void };
 const FOV = 24, TAN = Math.tan((FOV * Math.PI) / 360), mix = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
 
-/** Bench and lamp settings for each kind of work: brightness of key, rim and backdrop. */
-const moods = { software: [150, 55, 0.5], electronics: [330, 170, 0.85], fabrication: [290, 110, 1] } as const;
+/** How long one exhibit and its light take to become the next, in milliseconds. */
+const CROSSFADE = 760;
 
 export class Stage {
   private gl: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 80);
-  private key = new THREE.SpotLight(0xffe4c6, 300, 0, 0.5, 0.9, 1.7); private rim = new THREE.SpotLight(0xffb676, 120, 0, 0.36, 1, 1.7); private wall: THREE.ShaderMaterial;
+  private key = new THREE.SpotLight(0xffffff, 0, 0, 0.62, 1, 1.7); private rim = new THREE.SpotLight(0xffffff, 0, 0, 0.36, 1, 1.7); private back = new THREE.SpotLight(0xffffff, 0, 0, 0.8, 1, 1.7); private paper: THREE.MeshStandardMaterial;
   private items = new Map<string, Promise<Item>>(); private now: Item | null = null; private wanted = ''; private shown = ''; private raf = 0; private last = 0; private slow = 1 / 60; private frames = 0; private dirty = 4;
   private size = { w: 1, h: 1, dpr: Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.6 : 1.75) };
   from: Rect = { x: 0, y: 0, w: 1, h: 1 }; to: Rect = { x: 0, y: 0, w: 1, h: 1 };
   /** Tweened values. */
-  private v = { open: 0, apart: 0, zoom: 1, yaw: 0, pitch: 0.2, enter: 0, key: 290, rim: 110, wall: 1 };
+  private v = { open: 0, apart: 0, zoom: 1, yaw: 0, pitch: 0.2, enter: 0 };
   private goal = { yaw: 0, pitch: 0.2, zoom: 1 }; private spin = 0; private held = false; private touched = false; private time = 0;
   labels: HTMLElement[] = [];
   running = true;
 
   constructor(private canvas: HTMLCanvasElement, private fade: HTMLCanvasElement, private calm: boolean, onLost: () => void) {
-    this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     const { gl, scene } = this;
-    gl.toneMapping = THREE.AgXToneMapping; gl.toneMappingExposure = 1.18; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.setClearColor(0, 0);
+    gl.toneMapping = THREE.AgXToneMapping; gl.toneMappingExposure = 1.15; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; scene.background = new THREE.Color(0x101114);
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.stop(); onLost(); });
-    // Soft boxes seen in the metal: a wide warm one above, a long copper strip on the right, a dim fill in front.
-    scene.environment = lightTent(gl, [['#ffeacf', 9, [9, 2.2], [-2, 8, 3]], ['#ffd2a0', 4.5, [1.3, 9], [9, 2, 1]], ['#fff1de', 3.6, [1.6, 8], [-9, 3, 3]], ['#fff0dc', 1.7, [10, 4], [0, 3, 11]], ['#a5673a', 0.8, [12, 2], [0, 1, -10]]], 0x15120f);
-    scene.environmentIntensity = 0.74;
-    this.key.position.set(-5.5, 8.5, 6.5); this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.radius = 7; this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.03;
-    this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 22; this.key.target.position.set(0, 0.6, 0); this.rim.position.set(4.6, 5.6, -6); this.rim.target.position.set(0, 1.1, -0.2);
-    scene.add(this.key, this.key.target, this.rim, this.rim.target);
+    // Soft boxes seen in metal and gloss: a wide one above, strips left and right, a dim fill in front.
+    scene.environment = lightTent(gl, [['#ffffff', 9, [9, 2.2], [-2, 8, 3]], ['#eaf1fa', 4.5, [1.3, 9], [9, 2, 1]], ['#ffffff', 3.6, [1.6, 8], [-9, 3, 3]], ['#f4f6fa', 1.7, [10, 4], [0, 3, 11]], ['#8c9aab', 0.8, [12, 2], [0, 1, -10]]], 0x131416);
+    this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.radius = 9; this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.03;
+    this.key.shadow.camera.near = 4; this.key.shadow.camera.far = 22; this.key.target.position.set(0, 0.6, 0); this.rim.target.position.set(0, 1.1, -0.2);
+    scene.add(this.key, this.key.target, this.rim, this.rim.target, this.back, this.back.target);
 
-    // The bench: dark brushed metal that fades into the room.
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d')!, r = rng(3); g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, 1024, 512);
-    for (let i = 0; i < 5200; i++) { const s = 60 + r() * 420; g.fillStyle = r() > 0.5 ? `rgba(255,255,255,${r() * 0.1})` : `rgba(0,0,0,${r() * 0.12})`; g.fillRect(r() * 1300 - 200, r() * 512, s, 0.6 + r()); }
-    const brushed = new THREE.CanvasTexture(c); brushed.wrapS = brushed.wrapT = THREE.RepeatWrapping; brushed.repeat.set(5, 8); brushed.anisotropy = 8;
-    const bench = new THREE.MeshStandardMaterial({ color: 0x2b2826, metalness: 0.55, roughness: 0.78, roughnessMap: brushed, bumpMap: brushed, bumpScale: 0.18, envMapIntensity: 0.5, transparent: true, depthWrite: false });
-    bench.onBeforeCompile = (s) => {
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = position.xy;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vR;').replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a *= smoothstep(6.6, 1.2, length(vR * vec2(1., .9)));');
+    // Seamless paper: a floor that curves up into the wall without a line, wide enough to fill any window.
+    const line: [number, number][] = [[46, 0], [20, 0], [8, 0], [2, 0]], R = 3.6, Z = -8;
+    for (let i = 0; i <= 20; i++) { const a = (i / 20) * (Math.PI / 2); line.push([Z + R - Math.sin(a) * R, R - Math.cos(a) * R]); }
+    line.push([Z, 12], [Z, 40]);
+    const sweep = new THREE.PlaneGeometry(1, 1, 24, line.length - 1), at = sweep.attributes.position;
+    for (let i = 0; i < at.count; i++) { const [z, y] = line[Math.floor(i / 25)]; at.setXYZ(i, ((i % 25) / 24 - 0.5) * 110, y, z); }
+    sweep.computeVertexNormals();
+    this.paper = new THREE.MeshStandardMaterial({ roughness: 0.94, envMapIntensity: 0.1, dithering: true, side: THREE.DoubleSide });
+    // A flag keeps the lamps off the floor in front, where the text stands, and the paper never falls below the page color.
+    this.paper.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <opaque_fragment>', 'outgoingLight *= mix(1., .06, smoothstep(-.6, 3.2, vAt.z)) * mix(1., .35, smoothstep(5., 17., abs(vAt.x)));\noutgoingLight += vec3(.0042, .0046, .0058);\n#include <opaque_fragment>');
     };
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), bench); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; top.renderOrder = -2;
-    // The lamp's glow on the wall behind.
-    this.wall = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec2 q; void main(){ q = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform float k; varying vec2 q; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); } void main(){ float a = pow(max(0., 1. - length(q * vec2(1., 1.) - vec2(-.05, .06))), 2.1); gl_FragColor = vec4(vec3(.55, .38, .24), a * .42 * k + (h(gl_FragCoord.xy) - .5) * .012 * step(.001, a)); }' });
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(24, 17), this.wall); glow.position.set(0, 2.2, -8); glow.renderOrder = -3; scene.add(glow, top);
+    const cove = new THREE.Mesh(sweep, this.paper); cove.receiveShadow = true; cove.renderOrder = -2; scene.add(cove);
     this.resize(); addEventListener('resize', this.resize);
     this.raf = requestAnimationFrame(this.loop);
   }
@@ -87,13 +88,13 @@ export class Stage {
     const dispose = () => { root.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const x of [m.material].flat()) if (x) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } }); free.forEach((f) => f.dispose()); };
     if (e.kind === 'model') {
       const model = await models[e.model](); root.add(model.root); model.tick?.(2, 0.016);
-      // Parts that swing below the bench when taken apart lift the whole exhibit.
+      // Parts that swing below the floor when taken apart lift the whole exhibit.
       model.explode?.(1); root.updateMatrixWorld(true); const lift = model.explode ? Math.max(0, 0.18 - new THREE.Box3().setFromObject(root, true).min.y) : 0; model.explode?.(0);
       return { root, model, half: [model.frame.r, model.frame.r], y: model.frame.y, lift, flat: false, yaw: model.yaw, pitch: model.pitch, dispose, tick: model.tick && ((t, dt) => { model.tick!(t, dt); return true; }) };
     }
-    /** A plate that stands on the bench, with its picture unlit so that its colors stay true. */
+    /** A plate that stands in the studio, with its picture unlit so that its colors stay true. */
     const plate = (map: THREE.Texture, w: number, h: number, screen = false) => {
-      const g = new THREE.Group(), up = new THREE.Group(), edge = screen ? metal.black() : std(0x9a6a3e, 0.34, 1), d = screen ? 0.16 : 0.07, m = screen ? 0.07 : 0.035;
+      const g = new THREE.Group(), up = new THREE.Group(), edge = screen ? metal.black() : std(0x5a5e64, 0.36, 1), d = screen ? 0.16 : 0.07, m = screen ? 0.07 : 0.035;
       map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
       const picture = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false })); picture.position.set(0, h / 2 + m, d + 0.012);
       up.add(slab(w + m * 2, h + m * 2, d, screen ? 0.07 : 0.02, edge, 0, h / 2 + m, 0, 0.012), picture); up.rotation.x = -0.055; up.position.y = 0.07;
@@ -105,7 +106,7 @@ export class Stage {
     if (e.kind === 'screen') {
       const c = document.createElement('canvas'); c.width = SW; c.height = SH; const g = c.getContext('2d')!, paint = screens[e.screen], map = new THREE.CanvasTexture(c); map.generateMipmaps = true;
       let p = 0, drawn = -1; const h = 2.25, w = (h * SW) / SH, show = () => { if (Math.abs(p - drawn) < 0.004 && p < 1) return; drawn = p; paint(g, p); map.needsUpdate = true; };
-      await Promise.race([document.fonts.load('600 40px "Archivo Variable"').catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
+      await Promise.race([document.fonts.load('600 40px "Geist Variable"').catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
       p = 1; show(); root.add(plate(map, w, h, true));
       return { root, lift: 0, half: [w / 2, h / 2 + 0.08], y: h / 2 + 0.1, flat: true, yaw: -0.3, pitch: 0.1, dispose, begin: () => { p = this.calm ? 1 : 0.12; drawn = -1; show(); }, tick: (_, dt) => { if (p >= 1) return false; p = Math.min(1, p + dt / 7); show(); return true; } };
     }
@@ -125,7 +126,7 @@ export class Stage {
     return { root, lift: 0, half: [w / 2 + (maps[1] ? 0.74 : 0), h / 2 + 0.08], y: h / 2 + 0.1, flat: true, yaw: maps[1] ? -0.12 : -0.24, pitch: 0.1, dispose };
   }
 
-  /** Puts a project on the bench. The last picture of the old one fades over it. */
+  /** Puts a project in the studio. The last picture of the old one fades over it. */
   async show(id: string, quick = false) {
     if (this.wanted === id) return; this.wanted = id;
     let next: Item; try { next = await this.item(id); } catch { console.warn('exhibit did not load:', id); return; }
@@ -134,18 +135,27 @@ export class Stage {
     if (now) {
       this.draw(); // the drawing buffer is only readable right after drawing
       if (fade.width !== this.canvas.width || fade.height !== this.canvas.height) { fade.width = this.canvas.width; fade.height = this.canvas.height; }
-      const g = fade.getContext('2d')!; g.clearRect(0, 0, fade.width, fade.height); g.drawImage(this.canvas, 0, 0);
-      fade.getAnimations().forEach((a) => a.cancel()); fade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: quick ? 1 : 340, easing: 'cubic-bezier(.4,0,.2,1)' });
+      // A click during a crossfade starts from what is on screen: the two pictures are mixed as they stand.
+      const g = fade.getContext('2d')!, busy = fade.getAnimations()[0]; g.globalAlpha = busy ? 1 - +getComputedStyle(fade).opacity : 1; g.drawImage(this.canvas, 0, 0);
+      busy?.cancel(); fade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: quick || this.calm ? 1 : CROSSFADE, easing: 'cubic-bezier(.45,0,.3,1)' });
       now.end?.(); now.model?.explode?.(0); this.scene.remove(now.root);
     }
-    gsap.killTweensOf(v, 'apart,enter,key,rim,wall'); gsap.killTweensOf(goal);
+    gsap.killTweensOf(v, 'apart,enter'); gsap.killTweensOf(goal);
     this.now = next; this.shown = id; this.scene.add(next.root); next.begin?.(); this.touched = false; this.spin = 0;
     v.apart = 0; this.building = false; next.model?.explode?.(0); Object.assign(goal, { yaw: next.yaw, pitch: next.pitch, zoom: 1 }); Object.assign(v, { yaw: next.yaw, pitch: next.pitch, zoom: 1 });
-    const mood = moods[byId[id].categories[0]], still = quick || this.calm || !now;
-    if (still) { v.enter = 1; [v.key, v.rim, v.wall] = mood; } else { v.enter = 0; gsap.to(v, { enter: 1, duration: 0.7, ease: 'power3.out' }); gsap.to(v, { key: mood[0], rim: mood[1], wall: mood[2], duration: 0.45 }); }
+    this.light(id);
+    if (quick || this.calm || !now) v.enter = 1; else { v.enter = 0; gsap.to(v, { enter: 1, duration: 1, ease: 'power3.out' }); }
     // An object with parts arrives in pieces and puts itself together.
     if (next.model?.explode && !quick && !this.calm) { v.apart = 1; this.building = true; gsap.to(v, { apart: 0, duration: 1.7, delay: 0.15, ease: 'power2.inOut', onComplete: () => { this.building = false; } }); }
     this.dirty = 4;
+  }
+
+  /** Moves the lamps for a project. The crossfade covers the change. */
+  private light(id: string) {
+    const l = lights[byId[id].light ?? 'slate'], { key, rim, back, paper, scene } = this;
+    paper.color.setHex(l.paper); scene.environmentIntensity = l.fill;
+    for (const [lamp, set] of [[key, l.key], [rim, l.rim], [back, l.back]] as const) { lamp.color.setHex(set.color); lamp.intensity = set.power; lamp.position.set(...(set.at as [number, number, number])); }
+    back.angle = l.back.spread; back.target.position.set(l.back.aim[0], l.back.aim[1], -8);
   }
 
   /* ---------- controls ---------------------------------------------------------- */
@@ -189,12 +199,11 @@ export class Stage {
     const o = v.open, r = { x: mix(from.x, to.x, o), y: mix(from.y, to.y, o), w: mix(from.w, to.w, o), h: mix(from.h, to.h, o) };
     now.model?.explode?.(v.apart); const f = now.model?.frame, a = v.apart * v.apart * (3 - 2 * v.apart);
     const y = f ? mix(f.y, (f.apartY ?? f.y) + now.lift, a) : now.y, hx = f ? mix(f.r, (f.apartR ?? f.r) * (size.w < 860 ? 1.22 : 1), a) : now.half[0], hy = f ? hx * 0.86 : now.half[1];
-    const fill = 0.86, D = Math.max((hx * size.h) / (r.w * fill * TAN), (hy * size.h) / (r.h * fill * TAN)) / v.zoom;
+    const fill = now.flat ? 0.88 : 0.95, D = Math.max((hx * size.h) / (r.w * fill * TAN), (hy * size.h) / (r.h * fill * TAN)) / v.zoom;
     const sway = this.calm || this.touched || now.flat ? 0 : Math.sin(this.time * 0.35) * 0.09;
     now.root.rotation.y = v.yaw + sway + (1 - v.enter) * 0.2; now.root.position.y = now.lift * a;
     camera.position.set(0, y + Math.sin(v.pitch) * D, Math.cos(v.pitch) * D); camera.lookAt(0, y, 0);
     camera.setViewOffset(size.w, size.h, size.w / 2 - (r.x + r.w / 2), size.h / 2 - (r.y + r.h / 2), size.w, size.h); camera.updateMatrixWorld();
-    this.key.intensity = v.key * (0.55 + 0.45 * v.enter); this.rim.intensity = v.rim; this.wall.uniforms.k.value = v.wall * (0.75 + 0.25 * v.enter);
     this.gl.render(this.scene, camera);
     this.name(this.building ? 0 : clamp((v.apart - 0.55) * 3, 0, 1), r, (hx * size.h) / (2 * TAN * D));
     if (v.apart !== this.told) { this.told = v.apart; this.watch.forEach((f) => f(v.apart)); }
