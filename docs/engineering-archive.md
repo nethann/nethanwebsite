@@ -1,0 +1,60 @@
+# The Engineering Archive
+
+The page at `/engineering`. An index on the left, one studio on the right, and any project one press away.
+
+## Decisions
+
+**Layout.** The window never scrolls. The index takes 38% (at least 360 px), the preview the rest. Rows are 45 px, so 13 to 18 fit on a laptop or desktop. Below 860 px the preview goes away and a tapped row opens in place.
+
+**Type.** Bodoni Moda for the page heading, project titles and section names. Archivo for everything that is read or pressed. The selected row grows wider and slightly heavier instead of changing color alone.
+
+**Light.** One bench of dark brushed metal, one warm key lamp from the upper left, one copper rim lamp from behind, a dim glow on the wall. `moods` in `Stage.ts` sets the lamps for each category: low for software so that screens carry the scene, raking for electronics so that metal edges show, broad for fabrication. Nothing is lit blue.
+
+**Choreography.**
+
+| Action | What happens | Time |
+| --- | --- | --- |
+| Point at a row | the old exhibit fades over the new one, which turns into place | 340 ms fade |
+| Open a project | the same object travels to the middle, the index slides aside | 850 ms |
+| Back to Archive | the reverse, and focus returns to the row | 650 ms |
+| Take apart | the parts separate, their names appear | 1.1 s, or by hand with the slider |
+
+With reduced motion everything changes at once.
+
+**State** (`state.ts`). Selected project, category, search, technology and list position live in one place and in `sessionStorage`. The open project is in the address (`/engineering/#reptrace`), so it can be shared. Opening from the index adds one history step and moving between projects replaces it, so browser Back always returns to the archive.
+
+## Files
+
+| File | Holds |
+| --- | --- |
+| `src/archive/projects.ts` | every project, in the order shown. **This is the file to edit.** |
+| `src/archive/Stage.ts` | the studio: lamps, bench, camera, exhibits, fades |
+| `src/archive/models.ts` | the interactive models, their exploded views and finishes |
+| `src/archive/screens.ts` | the moving illustrations shown on the software screens |
+| `src/archive/Archive.tsx`, `Index.tsx`, `Detail.tsx` | the page, the list, the opened project |
+| `src/archive/github.ts` | date of the last update from GitHub, kept for a day, left out if GitHub does not answer |
+| `src/archive/Plain.tsx` | the same content as a document, written into the HTML at build time |
+
+## Adding a project
+
+Add an object to `projects` in `projects.ts`. Only these are required:
+
+```ts
+{
+  id: 'lamp', title: 'Desk Lamp', categories: ['fabrication'], label: '3D print',
+  summary: 'One sentence for the preview.',
+  exhibit: { kind: 'picture', pictures: [{ src: 'archive/lamp.jpg', alt: 'What the picture shows' }] },
+}
+```
+
+Everything else (`subtitle`, `year`, `overview`, `objective`, `process`, `challenges`, `architecture`, `parts`, `outcome`, `specs`, `gallery`, `repo`, `live`, `links`, `files`) is optional, and a section without content does not appear. Use `specs` for print time, filament or dimensions, and `files` for STL, STEP or 3MF downloads placed in `public/`.
+
+An exhibit is one of four kinds: `picture`, `film`, `screen` (a drawing function in `screens.ts`) or `model` (a function in `models.ts`).
+
+Then photograph it for phones: run `npm run dev`, and in another window `node scripts/posters.mjs lamp`. This needs `npm i -D playwright-core` and Chrome.
+
+To reorder or remove, move or delete the object. The list was tried with 143 projects.
+
+## What is real
+
+Texts, photos, films and Blender renders come from Nethan's repositories and earlier site. The robot, gears, pyramid, AIY box and motor are redrawn in code from those photos and diagrams, and say so on the page. The software screens are illustrations, except systemCleaner, which shows its own code. No print times, materials or results were made up: those fields are empty until they are known.

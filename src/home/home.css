@@ -1,0 +1,76 @@
+/* The Creative Workbench. Type and layout only; the studio itself is src/home/*.tsx. */
+.home { --ground: #060606; --ink: #efe8de; --mark: #e39a6d; background: #060606; }
+.home .bar { --barbg: rgb(6 6 6 / 0.55); }
+.home .bar nav a { opacity: 0.78; }
+#studio { position: fixed; inset: 0; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; }
+#studio canvas { display: block; }
+#ties { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 2; pointer-events: none; }
+#ties path { fill: none; stroke: #f0dcc8; stroke-width: 1; opacity: 0.7; }
+.track { position: relative; z-index: 3; height: 1500vh; }
+.hold { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.scene { position: absolute; inset: 0; padding: 0 var(--gutter); }
+.js:not(.ready, .plain, .stills) .scene:not(.enter) { visibility: hidden; }
+.scene h1, .scene h2 { font-weight: 560; letter-spacing: -0.045em; line-height: 0.86; text-shadow: 0 0 60px rgb(0 0 0 / 0.35); }
+.scene p { font-size: clamp(17px, 1.45vw, 24px); line-height: 1.4; max-width: 27ch; text-shadow: 0 1px 18px rgb(0 0 0 / 0.7); }
+.scene .l { white-space: pre; }
+
+.enter h1 { position: absolute; inset: auto var(--gutter) clamp(104px, 17vh, 180px); font-size: clamp(56px, min(15.6vw, 34vh), 330px); font-weight: 600; letter-spacing: -0.055em; line-height: 0.8; transform-origin: 50% 40%; }
+html:is(.js) .enter::after { content: ''; position: absolute; z-index: -1; inset: 62% 0 0; background: linear-gradient(transparent, rgb(6 6 6 / 0.72)); }
+.enter .row { display: block; }
+.enter .two { text-align: right; margin-right: -0.02em; }
+.tagline { position: absolute; left: calc(var(--gutter) + 0.1em); bottom: clamp(34px, 6vh, 64px); font: italic 480 clamp(23px, 2.5vw, 42px)/1.1 var(--serif) !important; max-width: none !important; padding-bottom: 0.1em; clip-path: inset(-20% 0 -30% 0); }
+.cue { position: absolute; right: var(--gutter); bottom: clamp(38px, 6.4vh, 68px); display: flex; align-items: center; gap: 12px; font-size: 15px !important; }
+.cue i { width: 1px; height: 44px; background: linear-gradient(var(--mark) 50%, transparent 50%) 0 0 / 1px 200%; animation: fall 2.4s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+@keyframes fall { from { background-position: 0 100%; } to { background-position: 0 -100%; } }
+
+.build, .express, .capture { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.build h2, .express h2, .capture h2 { font-size: clamp(64px, 10.6vw, 220px); margin: 0 0 0.3em -0.04em; white-space: nowrap; }
+.halves { display: grid; }
+.halves > span { grid-area: 1 / 1; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.express h2 { font-family: var(--serif); font-style: italic; font-weight: 480; font-size: clamp(74px, 12vw, 250px); letter-spacing: -0.035em; }
+.capture h2 { font-weight: 330; font-size: clamp(60px, 9.2vw, 190px); }
+.on { display: inline-flex; align-items: center; min-height: 48px; margin-top: 20px; font-size: clamp(17px, 1.3vw, 21px); font-weight: 550; }
+.on span { padding-bottom: 5px; background: linear-gradient(var(--mark), var(--mark)) 0 100% / 100% 1px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1px no-repeat; transition: background-size 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), font-stretch 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.on:hover span { background-size: 0 1px, 100% 1px; font-stretch: 112%; }
+
+.notes li { position: absolute; top: 0; left: auto; right: var(--gutter); width: 168px; font-size: 14px; line-height: 1.3; text-shadow: 0 1px 12px #000; }
+.notes b { display: block; font-weight: 600; font-size: 15px; }
+.notes span { color: var(--soft); }
+
+.finish { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 64px; padding-bottom: clamp(26px, 5vh, 56px); }
+.finish::before { content: ''; position: absolute; inset: 58% 0 0; background: linear-gradient(transparent, rgb(6 6 6 / 0.86) 60%); z-index: -1; }
+.finish h2 { font-size: clamp(42px, 6.6vw, 140px); font-weight: 540; }
+.finish .line { display: block; overflow: clip; padding: 0.06em 0.05em 0.16em 0; margin: 0 0 -0.1em; }
+.finish .line > span { display: inline-block; }
+.finish .line:last-child { font-family: var(--serif); font-style: italic; font-weight: 480; letter-spacing: -0.035em; }
+.finish .foot { display: grid; gap: 10px; max-width: 440px; padding-bottom: 0.4em; }
+.finish p { max-width: 46ch; font-size: clamp(16px, 1.2vw, 20px); }
+.links { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2.4vw, 40px); }
+.links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 550; font-size: clamp(17px, 1.3vw, 21px); text-decoration: underline 1px var(--mark); text-underline-offset: 6px; }
+.links a:hover { color: var(--mark); }
+
+@media (max-aspect-ratio: 1/1) {
+  .track { height: 1250vh; }
+  .build, .express, .capture { justify-content: flex-end; padding-bottom: clamp(40px, 9vh, 90px); }
+  .build::before, .express::before, .capture::before, .finish::before { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(5 5 5 / 0.82) 55%); z-index: -1; }
+  .build h2, .capture h2 { font-size: clamp(60px, 19vw, 170px); } .express h2 { font-size: clamp(66px, 21vw, 190px); }
+  .notes li { width: 104px; font-size: 12px; right: 12px; } .notes b { font-size: 13px; } .notes span { display: none; }
+  .enter h1 { font-size: clamp(50px, 18.4vw, 190px); } .enter .two { text-align: left; }
+  .cue { bottom: auto; top: calc(100svh - 190px); display: none; }
+  .finish { flex-direction: column; align-items: flex-start; justify-content: flex-end; }
+}
+@media (max-width: 620px) {
+  .home .bar .name { display: none; } .home .bar nav { width: 100%; justify-content: space-between; gap: 6px; font-size: 13.5px; }
+}
+
+/* Reduced motion, no WebGL or no scripts: the same story as five still photographs of the studio. */
+html:is(.stills, .plain, :not(.js)) .home {
+  & .track { height: auto; } & .hold { position: static; height: auto; overflow: visible; }
+  & .words { display: block; }
+  & .scene { position: relative; inset: auto; min-height: 100svh; visibility: visible !important; background: #060606 var(--still) center / cover no-repeat; }
+  & .scene::before { content: ''; position: absolute; inset: 0; z-index: 0; background: linear-gradient(transparent 45%, rgb(6 6 6 / 0.8)), linear-gradient(90deg, rgb(6 6 6 / 0.55), transparent 60%); }
+  & .scene > * { z-index: 1; } & .build > *, & .express > *, & .capture > *, & .finish > * { position: relative; }
+  & .notes, & .cue, & #ties { display: none; }
+  & .enter { --still: url('/studio/still-enter.jpg'); } & .build { --still: url('/studio/still-build.jpg'); background-position: 72% 50%; } & .express { --still: url('/studio/still-express.jpg'); background-position: 70% 50%; } & .capture { --still: url('/studio/still-capture.jpg'); background-position: 72% 50%; } & .finish { --still: url('/studio/still-finish.jpg'); }
+  & .halves .bot { display: none; }
+}

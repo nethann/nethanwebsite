@@ -1,0 +1,7 @@
+# Used only when the site is hosted on Netlify.
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "22"

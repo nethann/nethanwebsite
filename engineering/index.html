@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Engineering by Nethan Nagendran</title>
+    <meta name="claude:search" content="The Engineering Archive: a split-screen index of software, electronics and 3D projects with a live 3D preview beside it. Projects can be filtered by category and technology, searched, turned, taken apart, and opened to a full page with a Back to Archive button." />
+    <meta name="description" content="Software, electronics and 3D work by Nethan Nagendran: SermonSnips, systemCleaner, RepTrace, GTWalkThrough, GTMovieStore, a distance-sensing robot and more." />
+    <meta name="theme-color" content="#100e0c" />
+    <script>
+      // Marks that scripts run, and falls back to a plain page if the film has not started.
+      (function (d) {
+        d.classList.add('js');
+        if (document.referrer.indexOf(location.origin + '/') === 0 && !scrollY) d.classList.add('arrive');
+        var fail = window.__fail = function (why) {
+          if (d.classList.contains('plain')) return;
+          d.classList.add('plain'); d.classList.remove('ready');
+          var show = function () { var p = document.createElement('p'); p.id = 'oops'; p.textContent = 'The animated version could not start here (' + why + '), so this is the plain one.'; document.getElementById('main').prepend(p); };
+          document.readyState !== 'loading' ? show() : addEventListener('DOMContentLoaded', show);
+        };
+        addEventListener('error', function (x) { if (!d.classList.contains('ready') && (x.message || (x.target && x.target.tagName === 'SCRIPT'))) fail(x.message || 'script did not load'); }, true);
+        addEventListener('unhandledrejection', function (x) { if (!d.classList.contains('ready') && !/^(Abort|InvalidState|Timeout)Error/.test(String(x.reason))) fail(String(x.reason)); });
+        setTimeout(function () { if (!d.classList.contains('ready')) fail('timed out'); }, 15000);
+      })(document.documentElement);
+    </script>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/core/base.css" />
+    <link rel="stylesheet" href="/src/archive/archive.css" />
+    <script type="module" src="/src/archive/main.tsx"></script>
+  </head>
+  <body class="engineering">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="name" href="../" >Nethan Nagendran</a>
+      <nav aria-label="Pages">
+        <a href="../engineering/" aria-current="page">Engineering</a>
+        <a href="../music/" >Music</a>
+        <a href="../photography/" >Photography</a>
+      </nav>
+    </header>
+    <main id="main"><div id="root"></div></main>
+  </body>
+</html>
