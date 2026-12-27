@@ -17,7 +17,7 @@ export type Picture = { src: string; alt: string; caption?: string; /** Pixels t
 export type Film = { src: string; poster: string; alt: string; caption?: string };
 export type Exhibit =
   /** An interactive object from models.ts. */
-  | { kind: 'model'; model: 'robot' | 'gears' | 'pyramid' | 'aiy' | 'motor'; note?: string }
+  | { kind: 'model'; model: 'robot' | 'pyramid' | 'aiy' | 'motor' | 'kintsugi' | 'organizer' | 'bust' | 'pedalboard'; note?: string }
   /** A drawn screen from screens.ts. */
   | { kind: 'screen'; screen: string; note?: string }
   /** One picture, or two standing one behind the other. */
@@ -72,7 +72,7 @@ export const projects: Project[] = [
     summary: 'A rover that measures the distance ahead while it drives, and turns left or right before it hits something.',
     overview: 'The robot reads the distance ahead for as long as it is moving. When an object blocks the way it turns left or right before contact, then carries on. It can also be programmed to follow set directions.',
     technologies: ['Arduino', 'Ultrasonic sensing', 'Bluetooth'],
-    exhibit: { kind: 'model', model: 'robot', note: 'Redrawn in 3D from the circuit diagram. The original body was cardboard.' },
+    exhibit: { kind: 'model', model: 'robot', note: 'Redrawn in 3D from the circuit diagram and footage, with its cardboard body.' },
     objective: 'Drive without hitting anything, using one distance sensor.',
     process: ['Tested one motor on a breadboard, with its speed typed in from a laptop.', 'Fitted two motors, batteries and the distance sensor into a cardboard body.', 'Combined driving and sensing, so the robot keeps measuring while it moves.'],
     architecture: [{ step: 'HC-SR04', detail: 'Sends a pulse, times the echo' }, { step: 'Arduino Uno', detail: 'Turns time into distance, decides' }, { step: 'Gear motors', detail: 'Straight on, left or right' }],
@@ -91,14 +91,13 @@ export const projects: Project[] = [
     repo: 'nethann/SermonSnips', repoPrivate: true, live: { url: 'https://sermonsnips.com', label: 'Visit sermonsnips.com' },
   },
   {
-    id: 'gear-sculpture', title: 'Gear Kinetic Sculpture', subtitle: 'Neighbors that turn in opposite directions', categories: ['fabrication'], label: 'Fabrication', year: '2021',
-    summary: 'A train of patterned gears, drawn in Inkscape and prototyped in acrylic, where every neighbor turns the other way.',
-    overview: 'Each gear has its own cut-out pattern, and all of them share one tooth size so that any two can mesh. Turn one and the rest follow, each in the opposite direction to the gear beside it.',
-    technologies: ['Inkscape'],
-    exhibit: { kind: 'model', model: 'gears', note: 'Redrawn in 3D. The finishes other than the first are previews of how a print could look.' },
-    objective: 'Make a sculpture whose parts visibly turn both ways from a single push.',
-    process: ['Drew the gears and their patterns in Inkscape.', 'Prototyped the set in acrylic.', 'Pinned the gears in place and turned the train by hand.'],
-    gallery: [{ film: true, ...film('gears-turning', 'Hands turning a train of patterned gears', 'The real gears, brightened slightly from a dark recording') }, pic('gears-photo', 'Four patterned gears meshing on a clear sheet', 'Gears laid out on the sheet')],
+    id: 'kintsugi-planter', title: 'Kintsugi Planter', subtitle: 'A pot with its cracks in copper', categories: ['fabrication'], label: '3D model', year: '2026',
+    summary: 'A dark green planter crossed by copper cracks, after the Japanese craft of mending broken pottery with precious metal.',
+    overview: 'Kintsugi repairs broken pottery with lacquer and gold, so that the mend becomes the decoration. This cachepot, a pot that holds another pot, borrows the idea: copper lines run all the way around it, set into recesses in the body. Body and inlay are two separate parts, each with its own filament.',
+    technologies: ['3D printing'],
+    exhibit: { kind: 'model', model: 'kintsugi', note: 'The original model, simplified for the web.' },
+    parts: ['Body, forest green PLA', 'Inlay, copper metallic PLA'],
+    specs: [['Size', '108 × 108 × 84.5 mm'], ['Version', '2']],
   },
   {
     id: 'reptrace', title: 'RepTrace', subtitle: 'A clip that counts repetitions', categories: ['electronics', 'software'], label: 'Electronics', year: '2026', status: 'Under development',
@@ -111,13 +110,26 @@ export const projects: Project[] = [
     repo: 'nethann/RepTrace', repoPrivate: true,
   },
   {
-    id: 'pyramid-lights', title: 'Pyramid Lights', subtitle: 'A laser-cut lamp with three patterns', categories: ['electronics', 'fabrication'], label: 'Electronics', year: '2020',
+    id: 'fluted-organizer', title: 'Fluted Organizer', subtitle: 'Three compartments and a wide bin', categories: ['fabrication'], label: '3D model', year: '2026',
+    summary: 'A desk organizer with ribbed sides, three open compartments in front and one wide bin behind.',
+    technologies: ['3D printing'],
+    exhibit: { kind: 'model', model: 'organizer', note: 'The original model, in the color set in its print file.' },
+    specs: [['Size', '226.8 × 130.5 × 120 mm'], ['Filament', 'Bambu PLA Wood, brown'], ['Printer', 'Bambu Lab X2D, 0.4 mm nozzle'], ['Walls', '2'], ['Infill', '10%, gyroid'], ['Supports', 'None'], ['Version', '3']],
+  },
+  {
+    id: 'pyramid-lights', title: 'Pyramid Lights', subtitle: 'A laser-cut lamp with three patterns', categories: ['electronics'], label: 'Electronics', year: '2020',
     summary: 'A laser-cut wooden pyramid with LEDs in its faces, programmed with three light patterns.',
     overview: 'The faces are laser-cut wood with colored LEDs set into them. Inside, strips of copper tape take the place of most of the wiring, and an Arduino runs three light patterns.',
     technologies: ['Arduino', 'Laser cutting', 'Soldering'],
     exhibit: { kind: 'model', model: 'pyramid', note: 'Redrawn in 3D from photographs. Its light pattern is an example, not one of the three originals.' },
     parts: ['Arduino', 'Colored LEDs', 'Copper tape', 'Laser-cut wood panels', 'Jumper wires'],
     gallery: [pic('pyramid-lit', 'A wooden pyramid with blue, white, orange and red LEDs lit, wired to an Arduino', 'Lit, with the Arduino behind the open side'), pic('pyramid-inside', 'The back of the panels, with copper tape and soldered LEDs', 'Copper tape and solder on the inside')],
+  },
+  {
+    id: 'bust', title: 'Portrait Bust', subtitle: 'Curly hair, glasses and a T-shirt', categories: ['fabrication'], label: '3D model', year: '2026',
+    summary: 'A head-and-shoulders bust with curly hair, glasses and a T-shirt.',
+    technologies: ['3D printing'],
+    exhibit: { kind: 'model', model: 'bust', note: 'The original model, simplified for the web. The color is chosen for display.' },
   },
   {
     id: 'gtwalkthrough', title: 'GTWalkThrough', subtitle: 'Walking around the construction', categories: ['software'], label: 'Software', year: '2025',
@@ -130,6 +142,13 @@ export const projects: Project[] = [
     repo: 'nakulshah04/GTWalkThrough',
   },
   {
+    id: 'pedalboard', title: 'Pedalboard', subtitle: 'A sloped stand for guitar pedals', categories: ['fabrication'], label: '3D model', year: '2026',
+    summary: 'A small sloped pedalboard with three long slots across the top, cutouts in the sides and an open back.',
+    technologies: ['OpenSCAD', '3D printing'],
+    exhibit: { kind: 'model', model: 'pedalboard', note: 'The original model. The color is chosen for display.' },
+    specs: [['Version', '4']],
+  },
+  {
     id: 'google-aiy', title: 'Google AIY Vision', subtitle: 'A cardboard camera that reads faces', categories: ['electronics'], label: 'Electronics', year: '2022',
     summary: 'A Google AIY kit, built and programmed so that its button changes color with the expression on your face.',
     overview: 'The camera in the front of the cardboard cube looks for a face. The light in the button on top changes color depending on the expression it detects.',
@@ -137,12 +156,6 @@ export const projects: Project[] = [
     exhibit: { kind: 'model', model: 'aiy', note: 'Redrawn in 3D from photographs. The colors are examples.' },
     parts: ['Google AIY Vision kit', 'Camera', 'Light-up button', 'Cardboard case'],
     gallery: [pic('aiy-front', 'A small cardboard cube with a camera lens in its face', 'Closed'), pic('aiy-back', 'The open back of the cube, showing the boards, ribbon cable and button', 'From behind, with the case open')],
-  },
-  {
-    id: 'vintage-computer', title: 'Vintage Computer', subtitle: 'A desktop from another decade', categories: ['fabrication'], label: 'Digital model', year: '2023',
-    summary: 'A desktop computer from the age of floppy drives, modelled in Blender down to the vents and cables.',
-    technologies: ['Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('computer-front', 'Clay render of a vintage desktop computer, front view', 'Front'), pic('computer-back', 'The same computer from behind, with its cables', 'Back')] },
   },
   {
     id: 'systemcleaner', title: 'systemCleaner', subtitle: 'A tidy Windows machine in one click', categories: ['software'], label: 'Software', year: '2025',
@@ -174,10 +187,10 @@ export const projects: Project[] = [
     gallery: [pic('motor-circuit', 'Breadboard diagram of an Arduino Uno, a transistor, a diode and a gear motor', 'Breadboard layout', true)],
   },
   {
-    id: 'servo-motor', title: 'Robot Motor Model', subtitle: 'The part that turns the wheels', categories: ['fabrication'], label: 'Digital model', year: '2020',
-    summary: 'A digital model of the yellow gear motor that turns the wheels of the distance sensing robot.',
+    id: 'servo-motor', title: 'Robot Motor Model', subtitle: 'The part that turns the wheels', categories: ['electronics', 'fabrication'], label: 'Cardboard model', year: '2020',
+    summary: 'A cardboard model of the gear motor that turns the wheels of the distance sensing robot.',
     technologies: ['Blender'],
-    exhibit: { kind: 'model', model: 'motor', note: 'Interactive redraw. The original Blender render is below.' },
+    exhibit: { kind: 'model', model: 'motor', note: 'Interactive redraw in cardboard. The original Blender render is below.' },
     gallery: [pic('motor-render', 'Render of a yellow gear motor', 'The original render, 2020')],
   },
   {
@@ -187,62 +200,6 @@ export const projects: Project[] = [
     technologies: ['Python', 'Django', 'SQLite', 'Bootstrap'],
     exhibit: { kind: 'screen', screen: 'gtmoviestore', note: ILLUSTRATION },
     repo: 'nakulshah04/GTMovieStore',
-  },
-  {
-    id: 'bulkville', title: 'Bulkville', subtitle: 'A playable town', categories: ['fabrication', 'software'], label: 'Game', year: '2023',
-    summary: 'A complete Roblox game, built with original models and meshes.',
-    technologies: ['Roblox Studio', 'Lua', 'Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('bulkville', 'A low-poly town with a campsite and colored trees', 'The campsite'), pic('bulkville-2', 'A low-poly street with a car wash', 'The car wash')] },
-    live: { url: 'https://www.roblox.com/games/8764010653/Bulkville', label: 'Play on Roblox' },
-  },
-  {
-    id: 'beach-models', title: 'Low-Poly Beach', subtitle: 'A commission, then a scene', categories: ['fabrication'], label: 'Digital model', year: '2022',
-    summary: 'A windmill and a boat modelled on commission for a Roblox project, then set on a beach with a palm tree.',
-    technologies: ['Blender', 'Roblox Studio'],
-    exhibit: { kind: 'picture', pictures: [pic('beach', 'A low-poly beach with a windmill and palm trees at sunset', 'The finished scene')] },
-    gallery: [pic('windmill', 'Clay render of a windmill', 'Windmill'), pic('boat', 'Clay render of a small boat', 'Boat'), pic('palm', 'Clay render of a palm tree', 'Palm tree'), pic('beach-2', 'The same beach from another side', 'Another view')],
-  },
-  {
-    id: 'cabin-bedroom', title: 'Cabin Bedroom', subtitle: 'Dark wood at sunset', categories: ['fabrication'], label: 'Digital model', year: '2021',
-    summary: 'A luxury cabin interior, modelled and lit in Blender with a sunset outside the window.', technologies: ['Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('cabin', 'Render of a dark wood bedroom at dusk')] },
-  },
-  {
-    id: 'living-room', title: 'Evening Living Room', subtitle: 'With a cup of tea on the table', categories: ['fabrication'], label: 'Digital model', year: '2021',
-    summary: 'A quiet living room in warm evening light, with a cup of tea on the table.', technologies: ['Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('living', 'Render of a living room in warm evening light')] },
-  },
-  {
-    id: 'low-poly-obby', title: 'Low-Poly Obby', subtitle: 'The start of an obstacle course', categories: ['fabrication'], label: 'Digital model', year: '2022',
-    summary: 'The spawn area of a Roblox obstacle course, with trees and sand in an open beach setting.', technologies: ['Roblox Studio', 'Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('lobby', 'A low-poly beach town with a lighthouse at sunset', 'Spawn lobby'), pic('obby', 'A red beach hut among palm trees', 'The open area')] },
-    gallery: [pic('obby-2', 'A shop front with glowing windows and a barrel', 'A shop front')],
-  },
-  {
-    id: 'hot-air-balloons', title: 'Hot Air Balloons', subtitle: 'Made for an art project', categories: ['fabrication'], label: 'Digital model', year: '2021',
-    summary: 'Pastel balloons among paper-soft clouds, modelled for an art project.', technologies: ['Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('balloons', 'Render of pastel hot air balloons among clouds')] },
-    gallery: [pic('balloons-clear', 'The same balloons without clouds', 'Without the clouds')],
-  },
-  {
-    id: 'mushroom-forest', title: 'Mushroom Forest', categories: ['fabrication'], label: 'Digital model', year: '2021',
-    summary: 'A small forest at night, lit by its own mushrooms.', technologies: ['Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('mushroom', 'Render of glowing mushrooms in a night forest')] },
-  },
-  {
-    id: 'vinyl-figure', title: 'Vinyl Figure', subtitle: 'In the style of a Funko Pop', categories: ['fabrication'], label: 'Digital model', year: '2020',
-    summary: 'A first attempt at a collectible figure in the style of Funko Pop.', technologies: ['Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('figure', 'Render of a large-headed vinyl figure in purple light')] },
-  },
-  {
-    id: 'hill-billy', title: 'Hill Billy', categories: ['fabrication'], label: 'Digital model', year: '2020',
-    summary: 'A sleepy yellow character, modelled in Blender.', technologies: ['Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('hillbilly', 'Render of a round yellow character with blue hair')] },
-  },
-  {
-    id: 'first-room', title: 'Room 1001', subtitle: 'Learning light and materials', categories: ['fabrication'], label: 'Digital model', year: '2020',
-    summary: 'One of the first renders, made to learn how materials and lighting work together.', technologies: ['Blender'],
-    exhibit: { kind: 'picture', pictures: [pic('first-room', 'Render of a glass on a wooden table under a neon sign')] },
   },
 ];
 

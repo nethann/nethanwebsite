@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { asset } from '../photography/asset';
+import { Links } from './Detail';
 import { categories, poster, technologies, type Project } from './projects';
 import { filter, get, open, set, useView } from './state';
 
 /** The list of projects. It scrolls on its own and remembers where it was. */
-export function Index({ list, small }: { list: Project[]; small: boolean }) {
+export function Index({ list, small, apart }: { list: Project[]; small: boolean; apart: (id: string) => void }) {
   const { selected, category, query, tech } = { selected: useView((v) => v.selected), category: useView((v) => v.category), query: useView((v) => v.query), tech: useView((v) => v.tech) };
-  const box = useRef<HTMLDivElement>(null!), search = useRef<HTMLInputElement>(null!), intent = useRef(0);
+  const box = useRef<HTMLDivElement>(null!), search = useRef<HTMLInputElement>(null!);
   useLayoutEffect(() => { box.current.scrollTop = get().scroll; }, []);
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } box.current.scrollTop = 0; }, [category, query, tech]);
@@ -20,8 +21,6 @@ export function Index({ list, small }: { list: Project[]; small: boolean }) {
     if (to === null || (i < 0 && document.activeElement !== search.current)) return;
     e.preventDefault(); if (to < 0) search.current.focus(); else rows[Math.min(to, rows.length - 1)]?.focus();
   };
-  // A pointer crossing the list on its way elsewhere should not flick through every project.
-  const point = (id: string) => { clearTimeout(intent.current); intent.current = window.setTimeout(() => get().open || set({ selected: id }), 45); };
 
   return (
     <section className="index" aria-label="Project index" onKeyDown={keys}>
@@ -35,23 +34,23 @@ export function Index({ list, small }: { list: Project[]; small: boolean }) {
           <select aria-label="Technology" value={tech} onChange={(e) => filter({ tech: e.target.value })}><option value="">Any technology</option>{technologies.map((t) => <option key={t}>{t}</option>)}</select>
         </div>
       </div>
-      <div className="list" ref={box} onPointerLeave={() => clearTimeout(intent.current)}>
+      <div className="list" ref={box}>
         <ul>
           {list.map((p) => {
             const on = p.id === selected;
             return (
               <li key={p.id} className={on ? 'on' : undefined}>
                 <a className="row" id={`row-${p.id}`} href={`#${p.id}`} aria-current={on ? 'true' : undefined} aria-expanded={small ? on : undefined}
-                  onPointerEnter={(e) => { if (!small && e.pointerType === 'mouse') point(p.id); }}
                   onFocus={(e) => { if (!small && e.currentTarget.matches(':focus-visible')) set({ selected: p.id }); }}
-                  onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); clearTimeout(intent.current); if (small) set({ selected: on ? '' : p.id }); else open(p.id); }}>
+                  onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (small) set({ selected: on ? '' : p.id }); else if (on && !e.detail) open(p.id); /* Enter */ else set({ selected: p.id }); }}
+                  onDoubleClick={() => { if (!small) open(p.id); }}>
                   <span className="name">{p.title}</span><span className="kind">{p.label}</span><span className="year">{p.year}</span>
                 </a>
                 {small && on && (
                   <div className="peek">
                     <img className="slot" src={asset(poster(p.id))} alt="" width={1200} height={900} />
                     <p>{p.summary}</p>
-                    <button type="button" className="view" onClick={() => open(p.id)}>View Project</button>
+                    <div className="more"><button type="button" className="view" onClick={() => open(p.id)}>View Project</button>{p.exhibit.kind === 'model' && <button type="button" className="view" onClick={() => apart(p.id)}>Take apart</button>}<Links p={p} /></div>
                   </div>
                 )}
               </li>
