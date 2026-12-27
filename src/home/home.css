@@ -29,7 +29,7 @@ html:is(.js) .enter::after { content: ''; position: absolute; z-index: -1; inset
 .halves > span { grid-area: 1 / 1; padding-bottom: 0.12em; margin-bottom: -0.12em; }
 .express h2 { font-family: var(--serif); font-style: italic; font-weight: 480; font-size: clamp(74px, 12vw, 250px); letter-spacing: -0.035em; }
 .capture h2 { font-weight: 330; font-size: clamp(60px, 9.2vw, 190px); }
-.me { display: flex; align-items: center; } .me img { display: none; } .me > div { width: min(46vw, 760px); }
+.me { display: flex; align-items: center; } .me .pictures { display: none; } .me .say { width: min(46vw, 760px); }
 .me h2 { font-family: var(--serif); font-style: italic; font-weight: 480; font-size: clamp(60px, 8vw, 170px); letter-spacing: -0.035em; margin: 0 0 0.3em -0.03em; white-space: nowrap; }
 .me p { max-width: 34ch; }
 .on { display: inline-flex; align-items: center; min-height: 48px; margin-top: 20px; font-size: clamp(17px, 1.3vw, 21px); font-weight: 550; }
@@ -57,7 +57,7 @@ html:is(.js) .enter::after { content: ''; position: absolute; z-index: -1; inset
   .build, .express, .capture { justify-content: flex-end; padding-bottom: clamp(40px, 9vh, 90px); }
   .build::before, .express::before, .capture::before, .finish::before { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(5 5 5 / 0.82) 55%); z-index: -1; }
   .build h2, .capture h2 { font-size: clamp(60px, 19vw, 170px); } .express h2 { font-size: clamp(66px, 21vw, 190px); }
-  .me { align-items: flex-end; padding-bottom: clamp(30px, 6vh, 70px); } .me > div { width: auto; } .me h2 { font-size: clamp(56px, 17vw, 160px); margin-bottom: 0.22em; }
+  .me { align-items: flex-end; padding-bottom: clamp(30px, 6vh, 70px); } .me .say { width: auto; } .me h2 { font-size: clamp(56px, 17vw, 160px); margin-bottom: 0.22em; }
   .notes li { width: 104px; font-size: 12px; right: 12px; } .notes b { font-size: 13px; } .notes span { display: none; }
   .enter h1 { font-size: clamp(50px, 18.4vw, 190px); } .enter .two { text-align: left; }
   .cue { bottom: auto; top: calc(100svh - 190px); display: none; }
@@ -76,7 +76,7 @@ html:is(.stills, .plain, :not(.js)) .home {
   & .scene > * { z-index: 1; } & .build > *, & .express > *, & .capture > *, & .finish > * { position: relative; }
   & .notes, & .cue, & #ties { display: none; }
   & .enter { --still: url('/studio/still-enter.jpg'); } & .build { --still: url('/studio/still-build.jpg'); background-position: 72% 50%; } & .express { --still: url('/studio/still-express.jpg'); background-position: 70% 50%; } & .capture { --still: url('/studio/still-capture.jpg'); background-position: 72% 50%; } & .finish { --still: url('/studio/still-finish.jpg'); }
-  & .me { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 6vw; align-items: center; padding-block: 12vh; } & .me::before { display: none; } & .me img { display: block; order: 2; width: auto; height: min(76vh, 900px); }
-  @media (max-aspect-ratio: 1/1) { & .me { grid-template-columns: minmax(0, 1fr); } & .me img { order: 0; height: auto; max-height: 62vh; max-width: 100%; } }
+  & .me { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 6vw; align-items: center; padding-block: 12vh; } & .me::before { display: none; } & .me .pictures { display: flex; align-items: flex-end; gap: 18px; order: 2; } & .me img { width: auto; height: min(66vh, 56vw * 0.72, 860px); } & .me img + img { height: min(46vh, 56vw * 0.5, 600px); }
+  @media (max-aspect-ratio: 1/1) { & .me { grid-template-columns: minmax(0, 1fr); } & .me .pictures { order: 0; } & .me img { height: auto; width: 54%; } & .me img + img { height: auto; width: calc(46% - 18px); } }
   & .halves .bot { display: none; }
 }
