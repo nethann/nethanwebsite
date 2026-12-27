@@ -13,8 +13,8 @@ const reptrace: Draw = (g, p) => {
   for (let i = 0; i <= k * 60; i++) { const r = Math.min(reps - 1, Math.floor(i / 60)), f = i / 60 - r; g.lineTo(x0 + (i / 60) * w, base - (base - high[r]) * Math.sin(Math.PI * clamp(f / 0.92)) ** 2); }
   g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  for (let i = 0; i < reps; i++) if (k > i + 0.46) { const x = x0 + (i + 0.46) * w; g.fillStyle = '#a8bcd0'; g.beginPath(); g.arc(x, high[i], 13, 0, 7); g.fill(); g.fillStyle = '#ededea'; g.font = '600 52px "Geist Variable", sans-serif'; g.fillText(String(i + 1), x, high[i] - 34); }
-  g.textAlign = 'left'; g.font = '500 30px "Geist Mono Variable", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace'; g.fillStyle = 'rgba(237,237,234,.72)';
+  for (let i = 0; i < reps; i++) if (k > i + 0.46) { const x = x0 + (i + 0.46) * w; g.fillStyle = '#a8bcd0'; g.beginPath(); g.arc(x, high[i], 13, 0, 7); g.fill(); g.fillStyle = '#ededea'; g.font = '600 52px "Archivo Variable", sans-serif'; g.fillText(String(i + 1), x, high[i] - 34); }
+  g.textAlign = 'left'; g.font = '500 30px ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace'; g.fillStyle = 'rgba(237,237,234,.72)';
   const n = Math.floor(clamp(k / reps) * reps + 0.54); if (n > 0) g.fillText(`REP ${n}${n > 1 ? ' | 2.4 s' : ''} | 31 cm (LIFT)`, x0, 690);
 };
 export const screens = { ...drawn, reptrace } as Record<string, Draw>;

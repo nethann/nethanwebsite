@@ -26,6 +26,8 @@ const CROSSFADE = 760;
 export class Stage {
   private gl: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 80);
   private key = new THREE.SpotLight(0xffffff, 0, 0, 0.62, 1, 1.7); private rim = new THREE.SpotLight(0xffffff, 0, 0, 0.36, 1, 1.7); private back = new THREE.SpotLight(0xffffff, 0, 0, 0.8, 1, 1.7); private paper: THREE.MeshStandardMaterial;
+  /** Where the list ends in drawn pixels, how much of the flag is in place, and pixels per CSS pixel. */
+  private flag = { value: new THREE.Vector3(0, 0, 1) };
   private items = new Map<string, Promise<Item>>(); private now: Item | null = null; private wanted = ''; private shown = ''; private raf = 0; private last = 0; private slow = 1 / 60; private frames = 0; private dirty = 4;
   private size = { w: 1, h: 1, dpr: Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.6 : 1.75) };
   from: Rect = { x: 0, y: 0, w: 1, h: 1 }; to: Rect = { x: 0, y: 0, w: 1, h: 1 };
@@ -54,10 +56,11 @@ export class Stage {
     for (let i = 0; i < at.count; i++) { const [z, y] = line[Math.floor(i / 25)]; at.setXYZ(i, ((i % 25) / 24 - 0.5) * 110, y, z); }
     sweep.computeVertexNormals();
     this.paper = new THREE.MeshStandardMaterial({ roughness: 0.94, envMapIntensity: 0.1, dithering: true, side: THREE.DoubleSide });
-    // A flag keeps the lamps off the floor in front, where the text stands, and the paper never falls below the page color.
+    // A flag keeps the lamps off the floor in front and off everything behind the list, where the text stands, and the paper never falls below the page color.
     this.paper.onBeforeCompile = (s) => {
+      s.uniforms.uFlag = this.flag;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <opaque_fragment>', 'outgoingLight *= mix(1., .06, smoothstep(-.6, 3.2, vAt.z)) * mix(1., .35, smoothstep(5., 17., abs(vAt.x)));\noutgoingLight += vec3(.0042, .0046, .0058);\n#include <opaque_fragment>');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform vec3 uFlag;').replace('#include <opaque_fragment>', 'outgoingLight *= mix(1., .06, smoothstep(-.6, 3.2, vAt.z)) * mix(1., .35, smoothstep(5., 17., abs(vAt.x))) * mix(1., .27, uFlag.y * (1. - smoothstep(uFlag.x - uFlag.z * 90., uFlag.x + uFlag.z * 240., gl_FragCoord.x)));\noutgoingLight += vec3(.0042, .0046, .0058);\n#include <opaque_fragment>');
     };
     const cove = new THREE.Mesh(sweep, this.paper); cove.receiveShadow = true; cove.renderOrder = -2; scene.add(cove);
     this.resize(); addEventListener('resize', this.resize);
@@ -106,7 +109,7 @@ export class Stage {
     if (e.kind === 'screen') {
       const c = document.createElement('canvas'); c.width = SW; c.height = SH; const g = c.getContext('2d')!, paint = screens[e.screen], map = new THREE.CanvasTexture(c); map.generateMipmaps = true;
       let p = 0, drawn = -1; const h = 2.25, w = (h * SW) / SH, show = () => { if (Math.abs(p - drawn) < 0.004 && p < 1) return; drawn = p; paint(g, p); map.needsUpdate = true; };
-      await Promise.race([document.fonts.load('600 40px "Geist Variable"').catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
+      await Promise.race([document.fonts.load('600 40px "Archivo Variable"').catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
       p = 1; show(); root.add(plate(map, w, h, true));
       return { root, lift: 0, half: [w / 2, h / 2 + 0.08], y: h / 2 + 0.1, flat: true, yaw: -0.3, pitch: 0.1, dispose, begin: () => { p = this.calm ? 1 : 0.12; drawn = -1; show(); }, tick: (_, dt) => { if (p >= 1) return false; p = Math.min(1, p + dt / 7); show(); return true; } };
     }
@@ -189,6 +192,7 @@ export class Stage {
     const alive = (!this.calm && now.tick?.(this.time, dt)) || (!this.calm && !now.flat && !this.touched);
     if (moving > 0.0005 || gsap.isTweening(v)) this.dirty = 3;
     if (!alive && this.dirty <= 0) return;
+    document.documentElement.classList.toggle('enlarged', goal.zoom > 1.12);
     this.dirty--; this.draw();
     // If frames run long, draw fewer pixels.
     this.slow = mix(this.slow, dt, 0.05); if (++this.frames > 50 && this.slow > 0.027 && this.size.dpr > 0.8) { this.size.dpr = Math.max(0.75, this.size.dpr * 0.8); this.frames = 0; this.slow = 1 / 60; this.resize(); }
@@ -204,6 +208,7 @@ export class Stage {
     now.root.rotation.y = v.yaw + sway + (1 - v.enter) * 0.2; now.root.position.y = now.lift * a;
     camera.position.set(0, y + Math.sin(v.pitch) * D, Math.cos(v.pitch) * D); camera.lookAt(0, y, 0);
     camera.setViewOffset(size.w, size.h, size.w / 2 - (r.x + r.w / 2), size.h / 2 - (r.y + r.h / 2), size.w, size.h); camera.updateMatrixWorld();
+    this.flag.value.set(from.x * size.dpr, 1 - o, size.dpr);
     this.gl.render(this.scene, camera);
     this.name(this.building ? 0 : clamp((v.apart - 0.55) * 3, 0, 1), r, (hx * size.h) / (2 * TAN * D));
     if (v.apart !== this.told) { this.told = v.apart; this.watch.forEach((f) => f(v.apart)); }

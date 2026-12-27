@@ -4,11 +4,11 @@ The page at `/engineering`. An index on the left, one studio on the right, and a
 
 ## Decisions
 
-**Layout.** The window never scrolls. The index takes 30% (at least 330 px) and scrolls on its own, the showcase takes the rest, with title, text, technologies and buttons under the exhibit. Rows are 46 px; in a narrow index the category moves under the name. Below 860 px the showcase goes away and a tapped row opens in place.
+**Layout.** The window never scrolls. The index takes 30% (at least 330 px) and scrolls on its own, the showcase takes the rest, with title, text, technologies and buttons under the exhibit. Rows are 43 px; in a narrow index the category moves under the name. Below 860 px the showcase goes away and a tapped row opens in place.
 
-**Look.** Neutral graphite: `#101114` page, `#151619` index, `#22252B` chosen row, `#EDEDEA` and `#92959C` text, `#292C31` lines, `#A8BCD0` accent. One sans-serif, Geist; Geist Mono for categories, years, technologies and part names.
+**Look.** One dark graphite room with no panel: the list stands in the same light as the exhibit, like the other pages of the site. Warm white text, `#EFE8DE`, as on the homepage. Bodoni Moda italic for the page heading, Archivo for everything else. The chosen project is marked by its lettering alone (white, heavier, wider), with no box, border or accent color. A flag in the studio (`uFlag` in `Stage.ts`) keeps the lamps off the wall behind the list, so names stay readable over every set-up.
 
-**Light.** The showcase is a photographer's studio, not a colored gradient: seamless paper that curves from floor to wall, a key lamp with soft shadows, a rim lamp from behind and a lamp on the wall. `lights.ts` holds nine set-ups (paper color, lamp positions, colors and strengths) and each project names one with `light`. They stay close to gray so that an object keeps its own colors. The index and the navigation never change.
+**Light.** The showcase is a photographer's studio, not a colored gradient: seamless paper that curves from floor to wall, a key lamp with soft shadows, a rim lamp from behind and a lamp on the wall. `lights.ts` holds nine set-ups (paper color, lamp positions, colors and strengths) and each project names one with `light`. They stay close to gray so that an object keeps its own colors. The list and the navigation keep their colors.
 
 **Choreography.**
 
