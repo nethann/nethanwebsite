@@ -1,7 +1,7 @@
 # Nethan Nagendran, portfolio
 
 Four pages: `/`, `/engineering/`, `/music/`, `/photography/`.
-The homepage, The Creative Workbench, is React, TypeScript, React Three Fiber, GSAP ScrollTrigger and Lenis (`src/home/`). Its storyboard, studio layout and asset list are in `docs/studio.md`. The Photography page, The Floating Gallery, uses the same tools (`src/photography/`, plan in `docs/floating-gallery.md`). Engineering, The Engineering Archive, is React with plain three.js for its studio (`src/archive/`, plan in `docs/engineering-archive.md`). Music is plain three.js.
+The homepage, The Creative Workbench, is React, TypeScript, React Three Fiber, GSAP ScrollTrigger and Lenis (`src/home/`). Its storyboard, studio layout and asset list are in `docs/studio.md`. The Photography page, The Floating Gallery, uses the same tools (`src/photography/`, plan in `docs/floating-gallery.md`). Engineering, The Engineering Archive, is React with plain three.js for its studio (`src/archive/`, plan in `docs/engineering-archive.md`). Music, a short film in four acts, is plain three.js (`src/pages/music.js`, guide in `docs/music.md`).
 
     npm install
     npm run dev        # http://localhost:5173
@@ -15,8 +15,7 @@ The homepage, The Creative Workbench, is React, TypeScript, React Three Fiber, G
 - Engineering projects: `src/archive/projects.ts` (guide: `docs/engineering-archive.md`)
 - Other copy: `src/home/Overlay.tsx` for the homepage, the `index.html` of the other pages
 - Photographs, their words, dates, places and collections: `src/photography/photos.ts`. Positions in the gallery: `src/photography/layout.ts`. See `docs/floating-gallery.md`.
-- YouTube channels: the two cards at the end of `music/index.html`, icons in `public/channels/`
-- Recordings: `public/film/` holds the video, a poster and a `.json` of waveform peaks
+- Music timeline, YouTube channels and recordings: `music/index.html` (guide: `docs/music.md`)
 - The Engineering Archive is in `src/archive/`; the Music film is `src/pages/music.js`; the scroll engine is `src/core/stage.js`; the 3D models are in `src/models/`
 
 Nothing plays sound until a visitor asks. With reduced motion turned on, scenes step between still frames.
