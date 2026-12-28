@@ -71,15 +71,11 @@ export function makePedals() {
   return g;
 }
 
-/** Controller keyboard, 49 keys, lying flat. */
-export function makeKeys() {
-  const g = new THREE.Group(), W = 29 * 0.235;
-  const b = mesh(extrude(roundRect(W + 0.5, 2.3, 0.12), 0.4, 0.04), std(0x202126, 0.45, 0.4)); b.rotation.x = -Math.PI / 2; g.add(b);
-  const wm = std(0xf0eee8, 0.28), bm = std(0x121214, 0.3), keys = [];
-  for (let i = 0; i < 29; i++) { const k = box(0.222, 0.12, 1.34, wm, -W / 2 + (i + 0.5) * 0.235, 0.43, 0.4); g.add(k); keys.push(k); if (![2, 6].includes(i % 7) && i < 28) g.add(box(0.125, 0.12, 0.84, bm, -W / 2 + (i + 1) * 0.235, 0.52, 0.15)); }
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) g.add(box(0.26, 0.06, 0.26, std(0x393b42, 0.6, 0, { emissive: 0x8a3a1e, emissiveIntensity: i === 1 && r ? 2 : 0.15 }), 2.0 + i * 0.32, 0.42, -0.9 + r * 0.32));
-  for (let i = 0; i < 4; i++) g.add(knob(0.4 + i * 0.34, 0.45, -0.72));
-  g.userData.keys = keys;
+/** A studio monitor on its stand. The floor is at y = 0. */
+export function makeMonitor() {
+  const g = new THREE.Group(), shell = std(0x1c1310, 0.55, 0.1), cone = std(0x0c0b0b, 0.75), ring = std(0x6b4128, 0.35, 0.7);
+  g.add(slab(1.7, 2.5, 1.3, 0.12, shell, 0, 4.6, -0.65, 0.04), box(1.3, 0.1, 1.1, std(0x17120f, 0.45, 0.8), 0, 3.28, 0), cyl(0.09, 3.2, std(0x17120f, 0.45, 0.8), 0, 1.65, 0, { axis: 'y' }), box(1.4, 0.08, 1.2, std(0x17120f, 0.45, 0.8), 0, 0.04, 0));
+  for (const [y, r] of [[4.15, 0.58], [5.32, 0.24]]) { const t = mesh(new THREE.TorusGeometry(r, 0.035, 12, 48), ring, 0, y, 0.72); g.add(t, cyl(r, 0.05, cone, 0, y, 0.7)); g.add(mesh(new THREE.SphereGeometry(r * 0.4, 24, 16), cone, 0, y, 0.64)); }
   return g;
 }
 

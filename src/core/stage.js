@@ -177,7 +177,7 @@ export class Stage {
     for (const fn of this.updates) fn(t, dt);
     this.camera.updateMatrixWorld();
     this.layoutPins();
-    if (this.renderer && !this.hidden) this.renderer.render(this.scene, this.camera);
+    if (this.renderer && !this.hidden && !this.paused) this.renderer.render(this.scene, this.camera);
   }
 
   start() {

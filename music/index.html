@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Music by Nethan Nagendran</title>
-    <meta name="claude:search" content="Music portfolio page set in a 3D recording studio. Visitors strum guitar strings, look at the equipment and play two recordings with live waveforms. Warm red light, italic serif type. Sound starts only on request." />
-    <meta name="description" content="Guitar performances, recordings, instruments and musical projects by Nethan Nagendran." />
+    <meta name="claude:search" content="Music portfolio page set in a 3D recording studio. Visitors strum guitar strings, follow a short timeline along the fretboard, meet two YouTube channels and play two recordings with live waveforms. Warm red light, italic serif type. Sound starts only on request." />
+    <meta name="description" content="The musical journey, YouTube channels and guitar performances of Nethan Nagendran." />
     <meta name="theme-color" content="#1a0805" />
     <script>
       // Marks that scripts run, and falls back to a plain page if the film has not started.
@@ -39,66 +39,76 @@
       </nav>
     </header>
     <canvas id="stage" aria-hidden="true"></canvas>
+    <nav class="chapters" aria-label="Chapters">
+      <a href="#introduction" aria-current="true">Introduction</a>
+      <a href="#journey">Journey</a>
+      <a href="#channels">Channels</a>
+      <a href="#performances">Performances</a>
+    </nav>
     <main id="main">
-      <section data-scene="strings" style="height: 520vh">
-        <div class="pin" id="strum">
-          <h1 class="beat title">Music</h1>
-          <p class="beat lead">Six strings. Run your pointer across them.</p>
-          <button class="beat sound" id="sound" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Hear the strings</span></button>
-          <div class="beat year y1"><b>2017</b><p>Guitarist and worship leader in the morning band at United Church Atlanta, leading the communion songs.</p></div>
-          <div class="beat year y2"><b>2020</b><p>Lead guitarist at Atlanta Church of Christ Gwinnett, and singing and playing for the children’s ministry.</p></div>
-        </div>
-      </section>
-
-      <section data-scene="room" style="height: 760vh" aria-label="Instruments and equipment">
+      <!-- One pinned frame. How long each act lasts is set by STOPS in src/pages/music.js. -->
+      <div data-scene="film">
         <div class="pin">
-          <h2 class="beat enter">The room<br />it happens in</h2>
-          <div class="beat kit"><h3>Taylor 224ce-K DLX</h3><p>The acoustic. Koa, with a cutaway.</p></div>
-          <div class="beat kit right"><h3>Fender Player Stratocaster</h3><p>Sunburst, and the guitar in the first recording below. A Martin LX1 completes the set of three.</p></div>
-          <div class="beat kit"><h3>Boss RC-600</h3><p>A six-track loop station. A Boss RC-1, a Vox V847 wah, a Joyo American Sound and a Sonicake reverb share the floor with it.</p></div>
-          <div class="beat kit right"><h3>Alesis V49</h3><p>Keyboard controller, forty-nine keys.</p></div>
-          <div class="beat kit"><h3>Shure SM58</h3><p>For vocals.</p></div>
-        </div>
-      </section>
+          <section class="act intro" id="introduction" aria-label="Introduction">
+            <h1 class="beat title">Music</h1>
+            <div class="beat start">
+              <p class="lead">Six strings. Run your pointer across them.</p>
+              <a class="go" href="#journey"><span>Discover My Journey</span></a>
+              <a class="go" href="#performances"><span>Explore My Music</span></a>
+            </div>
+          </section>
 
-      <section data-scene="t1" class="track" style="height: 260vh" aria-labelledby="t1h">
-        <div class="pin" data-track="birds">
-          <video class="film" src="/film/birds.mp4" poster="/film/birds.jpg" playsinline preload="metadata" aria-label="Nethan playing Birds of a Feather on a sunburst Stratocaster"></video>
-          <div class="deck">
-            <h2 id="t1h">Birds of a Feather</h2>
-            <p>Cover on electric guitar</p>
-            <div class="ctl"><button class="play" type="button" aria-label="Play Birds of a Feather"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="a" d="M17 12 38 24 17 36Z"/><path class="b" d="M15 12h7v24h-7zM27 12h7v24h-7z"/></svg></button><canvas class="wave" tabindex="0" role="slider" aria-label="Position in Birds of a Feather" aria-valuemin="0"></canvas><time>0:00</time></div>
-          </div>
-        </div>
-      </section>
-      <section data-scene="t2" class="track flip" style="height: 260vh" aria-labelledby="t2h">
-        <div class="pin" data-track="bossa">
-          <video class="film" src="/film/bossa.mp4" poster="/film/bossa.jpg" playsinline preload="metadata" aria-label="Nethan playing a bossa nova jam on acoustic guitar"></video>
-          <div class="deck">
-            <h2 id="t2h">Bossa Nova Jam</h2>
-            <p>Jam on acoustic guitar</p>
-            <div class="ctl"><button class="play" type="button" aria-label="Play Bossa Nova Jam"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="a" d="M17 12 38 24 17 36Z"/><path class="b" d="M15 12h7v24h-7zM27 12h7v24h-7z"/></svg></button><canvas class="wave" tabindex="0" role="slider" aria-label="Position in Bossa Nova Jam" aria-valuemin="0"></canvas><time>0:00</time></div>
-          </div>
-        </div>
-      </section>
+          <section class="act journey" id="journey" aria-labelledby="jh">
+            <h2 class="sr" id="jh">My musical journey</h2>
+            <div class="beat year y1" id="y2017"><h3>2017</h3><p>Guitarist and worship leader in the morning band at United Church Atlanta, leading the communion songs.</p></div>
+            <div class="beat year y2" id="y2020"><h3>2020</h3><p>Lead guitarist at Atlanta Church of Christ Gwinnett, and singing and playing for the children’s ministry.</p></div>
+            <nav class="beat years" aria-label="Years"><a href="#y2017">2017</a><i aria-hidden="true"></i><a href="#y2020">2020</a></nav>
+          </section>
 
-      <section data-scene="channels" class="channels" aria-labelledby="ch">
-        <h2 id="ch">More on YouTube</h2>
-        <ul>
-          <li><a class="card" href="https://www.youtube.com/@nethan.studio">
-            <img src="/channels/nethan-studio.jpg" width="400" height="400" alt="" />
-            <h3>Nethan Studio</h3>
-            <p>Acoustic covers of songs from Eric Clapton to Lionel Richie, sung and played by Nethan.</p>
-            <span class="watch">Watch on YouTube</span>
-          </a></li>
-          <li><a class="card" href="https://www.youtube.com/@worshipavenue">
-            <img src="/channels/worship-avenue.jpg" width="400" height="400" alt="" />
-            <h3>Worship Avenue</h3>
-            <p>Covers of worship songs, such as Amazing Grace and Open the Eyes, on a channel of their own.</p>
-            <span class="watch">Watch on YouTube</span>
-          </a></li>
-        </ul>
-      </section>
+          <section class="act channels" id="channels" aria-labelledby="ch">
+            <h2 id="ch">Where I share my music</h2>
+            <a class="channel" href="https://www.youtube.com/@nethan.studio">
+              <img src="/channels/nethan-studio.jpg" width="900" height="900" alt="" />
+              <h3>Nethan Studio</h3>
+              <p>Acoustic covers, vocal performances, and musical expressions.</p>
+              <span class="watch">Watch on YouTube</span>
+            </a>
+            <a class="channel" href="https://www.youtube.com/@worshipavenue">
+              <img src="/channels/worship-avenue.jpg" width="900" height="900" alt="" />
+              <h3>Worship Avenue</h3>
+              <p>Worship music and expressions of faith.</p>
+              <span class="watch">Watch on YouTube</span>
+            </a>
+          </section>
+
+          <section class="act performances" id="performances" aria-labelledby="ph">
+            <div class="room">
+              <h2 id="ph">The Listening Room</h2>
+              <p>Choose a recording to hear it.</p>
+              <div class="reel" hidden><button type="button" data-step="-1" aria-label="Earlier recordings"></button><button type="button" data-step="1" aria-label="More recordings"></button></div>
+            </div>
+            <!-- To add a recording, copy a list item. The strip grows sideways, never downward.
+                 public/film/ needs NAME.mp4, NAME.jpg (the poster) and NAME.json (360 waveform peaks, 0 to 1). -->
+            <ul class="strip">
+              <li><a href="../film/birds.mp4" data-film="birds"><span class="still"><img src="/film/birds.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="Nethan playing a sunburst Stratocaster" /></span><h3>Birds of a Feather</h3><p>Cover on electric guitar</p><time datetime="PT1M22S">1:22</time></a></li>
+              <li><a href="../film/bossa.mp4" data-film="bossa"><span class="still"><img src="/film/bossa.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="Nethan playing an acoustic guitar" /></span><h3>Bossa Nova Jam</h3><p>Jam on acoustic guitar</p><time datetime="PT0M36S">0:36</time></a></li>
+            </ul>
+          </section>
+
+          <button class="sound" id="sound" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Hear the strings</span></button>
+        </div>
+      </div>
     </main>
+
+    <dialog id="player" aria-labelledby="pt">
+      <div class="screen"><video playsinline preload="none"></video></div>
+      <div class="deck">
+        <h2 id="pt"></h2>
+        <p id="pd"></p>
+        <div class="ctl"><button class="play" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="a" d="M17 12 38 24 17 36Z"/><path class="b" d="M15 12h7v24h-7zM27 12h7v24h-7z"/></svg></button><canvas class="wave" tabindex="0" role="slider" aria-valuemin="0"></canvas><time>0:00</time></div>
+        <p class="trouble" role="status"></p>
+      </div>
+      <button class="close" type="button" aria-label="Close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
+    </dialog>
   </body>
 </html>
