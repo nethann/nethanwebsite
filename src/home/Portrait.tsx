@@ -12,28 +12,31 @@ export const FOV = 40;
 const tan = Math.tan((FOV * Math.PI) / 360);
 /** Distance at which a picture just covers the view. */
 export const cover = (w: number, h: number, aspect: number) => Math.min(h / 2 / tan, w / 2 / (tan * aspect)) * 0.985;
-/** Size of the print, and the part of it that the monitor shows. */
-const H = 6, W = H * me.ratio, STRIP = (W * 9) / 16;
-/** The second print: smaller, a little nearer, and overlapping the edge of the first. */
-const H2 = 3.9, W2 = H2 * also.ratio, NEAR = 0.5, LAP = 0.3, RIGHT = W / 2 + W2 - LAP;
+/** Size of the large print. */
+const H = 6, W = H * me.ratio;
+/** The second print: smaller, a little nearer, and overlapping the edge of the first. The monitor shows a strip of it. */
+const H2 = 3.9, W2 = H2 * also.ratio, STRIP = (W2 * 9) / 16, NEAR = 0.5, LAP = 0.3, RIGHT = W / 2 + W2 - LAP;
 const tallness = (aspect: number) => THREE.MathUtils.clamp((1.35 - aspect) / 0.6, 0, 1);
+/** Where the middle of the second print hangs. */
+const second = (tall: number): [number, number] => [W / 2 + W2 / 2 - THREE.MathUtils.lerp(LAP, 0.75, tall), (H2 - H) / 2];
 /** How far above its middle the picture is framed, as a share of its height, when `seen` of that height is in view. */
 export const raise = (seen: number) => Math.min(0.5 - me.eyes, Math.max(0, (1 - seen) / 2));
 
 /**
  * Out of the lens the portrait fills the view. The camera backs away until it and a smaller print hang
- * beside the introduction, drifts a little, and goes in again until it fills the monitor's screen.
+ * beside the introduction, drifts a little, and goes into the smaller one until it fills the monitor's screen.
  */
 export function portraitCamera() {
   let was = 0, k: (t: number) => number[];
   return (t: number, aspect: number): Frame => {
     if (was !== aspect) {
       was = aspect; const [a, b] = INSIDE, tall = tallness(aspect), mix = THREE.MathUtils.lerp;
-      const d0 = cover(W, H, aspect), d1 = cover(W, STRIP, aspect), y0 = raise((2 * d0 * tan) / H) * H, y1 = (0.5 - me.eyes) * H;
+      const d0 = cover(W, H, aspect), d1 = NEAR + cover(W2, STRIP, aspect), y0 = raise((2 * d0 * tan) / H) * H;
+      const [x1, low] = second(tall), y1 = low + (0.5 - also.eyes) * H2;
       // Room for the words: beside the print on a wide screen, below it on a tall one.
       const side = Math.max(H / 2 / tan / 0.8, 6.56 / (tan * aspect)), d = mix(side, H / 2 / tan / 0.5, tall), half = d * tan;
       const x = mix(RIGHT - half * aspect * 0.93, 1.35, tall), y = half * mix(0.02, -0.36, tall);
-      k = track([[a, [0, y0, d0, 0, y0]], [a + 2.6, [x + 0.35, y, d * 0.98, x, y]], [b - 2.6, [x - 0.45, y, d * 1.02, x, y]], [b, [0, y1, d1, 0, y1]]] as never) as never;
+      k = track([[a, [0, y0, d0, 0, y0]], [a + 2.6, [x + 0.35, y, d * 0.98, x, y]], [b - 2.6, [x - 0.45, y, d * 1.02, x, y]], [b, [x1, y1, d1, x1, y1]]] as never) as never;
     }
     const v = k(t);
     return { pos: [v[0] + HALL.x, v[1] + HALL.y, v[2]], at: [v[3] + HALL.x, v[4] + HALL.y, 0], fov: FOV, shift: [0, 0], focus: [HALL.x, HALL.y, 0], blur: 0 };
@@ -56,18 +59,18 @@ function Print({ file, w, h, foot = 0.12 }: { file: string; w: number; h: number
   );
 }
 
-/** The two pictures of Nethan behind the lens. Only the large one is part of the joins on either side. */
+/** The two pictures of Nethan behind the lens. The film comes in through the large one and leaves through the small one. */
 export function Portrait() {
-  const root = useRef<THREE.Group>(null!), second = useRef<THREE.Group>(null!);
+  const root = useRef<THREE.Group>(null!), small = useRef<THREE.Group>(null!);
   useFrame(({ size }) => {
     root.current.visible = film.t >= INSIDE[0] && film.t < INSIDE[1];
     const tall = tallness(size.width / size.height);
-    second.current.position.set(W / 2 + W2 / 2 - THREE.MathUtils.lerp(LAP, 0.75, tall), (H2 - H) / 2, NEAR);
+    small.current.position.set(...second(tall), NEAR);
   });
   return (
     <group ref={root} position={HALL} userData={{ noReflect: true }}>
       <Print file={me.film} w={W} h={H} />
-      <group ref={second}><Print file={also.film} w={W2} h={H2} /></group>
+      <group ref={small}><Print file={also.film} w={W2} h={H2} /></group>
     </group>
   );
 }

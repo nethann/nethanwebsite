@@ -20,10 +20,10 @@ The desk is 2.8 m of dark walnut, read left to right.
 | 14 to 38 | Enclosure lifts, opens along one axis, is annotated, closes | Arc around the enclosure | Lamp at full, a little daylight | "I build." assembled from two halves |
 | 38 to 60 | Along the strings, then back as sound crosses the room | Rises along the neck, 25 cm from the strings | Lamp falls, amber rises | "I express." swings letter by letter |
 | 60 to 74 | The sound leads to the camera; lens leaves the mount and opens; light bends through it | Side view, round to the front, through the iris | Amber falls, daylight rises | "I capture." is pulled into focus |
-| 74 to 85 | Nethan's portrait, first filling the view, then with a second, smaller print beside a short introduction | Backs out, drifts, goes in again | The two prints only | "I'm Nethan." is uncovered from the side of the portrait |
-| 85 to 100 | The portrait turns out to be the monitor; pull back to the whole desk | From the screen to a high wide view | All three groups | "Different mediums. One curiosity.", links |
+| 74 to 85 | Nethan's portrait, first filling the view, then with a second, smaller print beside a short introduction | Backs out, drifts, goes into the smaller print | The two prints only | "I'm Nethan." is uncovered from the side of the portrait |
+| 85 to 100 | The smaller print turns out to be the monitor; pull back to the whole desk | From the screen to a high wide view | All three groups | "Different mediums. One curiosity.", links |
 
-The two joins (into and out of the portrait) are matched: the same picture fills the frame on both sides.
+The two joins (into the portrait, out of the smaller print) are matched: the same picture fills the frame on both sides.
 
 ## Type
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { asset } from '../core/stage.js';
-import { me, pictures } from './config';
+import { also, pictures } from './config';
 import { settings } from './quality';
 
 /**
@@ -46,16 +46,16 @@ const library: Record<string, () => THREE.MeshStandardMaterial> = {
   led_amber: glow(0xff9a3c, 2.2), led_green: glow(0x7dd68a, 1.2), led_red: glow(0xb3261a, 0.6), led_dim: M(0x33251c, 0.3),
   screen_code: screenOf('screen_code', 0.62), screen_solder: screenOf('screen_solder', 1.1), screen_caliper: drawn('screen_caliper', 0.25), paper_sketch: drawn('paper_sketch', 0.85),
   tex_board: drawn('tex_board', 0.66, 0, { envMapIntensity: 0.6 }), tex_boardback: drawn('tex_boardback', 0.45), tex_esp32: drawn('tex_esp32', 0.42), tex_pi: drawn('tex_pi', 0.42), tex_can: drawn('tex_can', 0.35, 0.85), tex_battery: drawn('tex_battery', 0.38, 0.5), tex_canon: drawn('tex_canon', 0.5), tex_r7: drawn('tex_r7', 0.5),
-  // The monitor: the portrait, with editing panels that can be faded over it.
+  // The monitor: the second picture of Nethan, with editing panels that can be faded over it.
   screen_photo: () => {
-    const m = new THREE.MeshStandardMaterial({ color: 0, roughness: 0.3, envMapIntensity: 0.3, emissive: 0xffffff, emissiveIntensity: 0.9, emissiveMap: picture(`${me.film}-${settings.size}.jpg`, { flip: true }) });
+    const m = new THREE.MeshStandardMaterial({ color: 0, roughness: 0.3, envMapIntensity: 0.3, emissive: 0xffffff, emissiveIntensity: 0.9, emissiveMap: picture(`${also.film}-${settings.size}.jpg`, { flip: true }) });
     const ui = { value: tex('screen_ui') }, uUi = { value: 1 };
     m.userData.ui = uUi;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { tUi: ui, uUi });
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tUi; uniform float uUi;')
-        // Crop the portrait to the 16:9 screen, then lay the panels over it.
-        .replace('#include <emissivemap_fragment>', `vec2 q = vEmissiveMapUv; vec2 c = vec2(q.x, (.5 - q.y) * ${((me.ratio * 9) / 16).toFixed(5)} + ${(1 - me.eyes).toFixed(5)});
+        // Crop the picture to the 16:9 screen, then lay the panels over it.
+        .replace('#include <emissivemap_fragment>', `vec2 q = vEmissiveMapUv; vec2 c = vec2(q.x, (.5 - q.y) * ${((also.ratio * 9) / 16).toFixed(5)} + ${(1 - also.eyes).toFixed(5)});
           vec3 pic = texture2D(emissiveMap, c).rgb; vec4 panel = texture2D(tUi, q); totalEmissiveRadiance *= mix(pic, panel.rgb, panel.a * uUi);`);
     };
     return m;
