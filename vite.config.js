@@ -33,6 +33,8 @@ const explicitIndex = {
         ? html
             .replace(/href="((?:\.\.?\/)*)(engineering|music|photography)\/"/g, 'href="$1$2/index.html"')
             .replace(/href="(\.\.?\/)"/g, 'href="$1index.html"')
+            // This build lists the shared styles last; each page's own must win.
+            .replace(/(<link[^>]*stylesheet[^>]*>)(\s*)(<link[^>]*\/base-[^>]*>)/, '$3$2$1')
         : html;
     },
   },
