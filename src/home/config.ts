@@ -17,11 +17,14 @@ export const pictures = {
 } as const;
 
 /**
- * The picture of Nethan behind the lens, which is also the picture on the monitor afterwards.
+ * The picture of Nethan behind the lens.
  * `film` is a softer copy for the 3D scene, whose film look adds contrast (`-l.jpg` 2400 px, `-m.jpg` 1280 px).
  * `ratio` is width divided by height; `eyes` is where the face sits, from 0 (top) to 1 (bottom).
  */
 export const me = { id: 'portrait', film: 'studio/me', alt: 'Nethan Nagendran, half lit by a window', ratio: 2 / 3, eyes: 0.42 };
 
-/** A second, smaller print that hangs beside the first during the introduction. Same kinds of file. */
-export const also = { id: 'nethan', film: 'studio/sun', alt: 'Nethan Nagendran smiling in evening sun', ratio: 4 / 5 };
+/**
+ * The second, smaller print that hangs beside the first during the introduction. The camera leaves
+ * through this one, so it is also the picture on the desk monitor. Same kinds of file.
+ */
+export const also = { id: 'nethan', film: 'studio/sun', alt: 'Nethan Nagendran smiling in evening sun', ratio: 4 / 5, eyes: 0.4 };

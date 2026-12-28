@@ -30,10 +30,10 @@ await draw('screen_photo', 2048, 1152, async (g, w, h) => {
 /* Editing tools that sit over the photograph on the monitor. */
 await draw('screen_ui', 2048, 1152, async (g, w, h) => {
   g.clearRect(0, 0, w, h); const P = 'rgba(14,15,16,.94)', L = '#8d8f91'; g.fillStyle = P; g.fillRect(w - 430, 0, 430, h); g.fillRect(0, h - 190, w - 430, 190); g.fillRect(0, 0, w - 430, 54);
-  txt(g, 'portrait.jpg', 34, 29, 24, '#d9d8d4');
+  txt(g, 'evening.jpg', 34, 29, 24, '#d9d8d4');
   const r = rng(6); for (const [c, q] of [['rgba(210,110,70,.55)', 0.28], ['rgba(120,150,130,.45)', 0.2], ['rgba(80,120,170,.5)', 0.13]]) { g.fillStyle = c; g.beginPath(); g.moveTo(w - 395, 230); for (let i = 0; i <= 90; i++) { const x = i / 90, y = Math.exp(-(((x - q) / 0.13) ** 2)) * 150 + Math.exp(-(((x - 0.72) / 0.2) ** 2)) * 26 * (1 + r() * 0.5); g.lineTo(w - 395 + x * 360, 230 - y); } g.lineTo(w - 35, 230); g.fill(); }
   ['Temperature', 'Exposure', 'Contrast', 'Highlights', 'Shadows', 'Clarity', 'Grain'].forEach((n, i) => { const y = 310 + i * 84, v = [0.62, 0.44, 0.58, 0.3, 0.66, 0.53, 0.2][i]; txt(g, n, w - 395, y, 23, '#c9c8c4'); g.fillStyle = '#3a3c3e'; g.fillRect(w - 395, y + 31, 360, 4); g.fillStyle = '#c98253'; g.beginPath(); g.arc(w - 395 + 360 * v, y + 33, 10, 0, 7); g.fill(); });
-  const N = ['bridge', 'carousel', 'portrait', 'geese', 'pool', 'ridge', 'bear', 'strip']; let x = 34; for (const n of N) { const i = await img(n + '-s'), hh = 138, ww = (i.width / i.height) * hh; if (x + ww > w - 460) break; g.drawImage(i, x, h - 164, ww, hh); if (n === 'portrait') { g.strokeStyle = '#c98253'; g.lineWidth = 5; g.strokeRect(x, h - 164, ww, hh); } x += ww + 14; }
+  const N = ['bridge', 'carousel', 'nethan', 'geese', 'pool', 'ridge', 'bear', 'strip']; let x = 34; for (const n of N) { const i = await img(n + (n === 'nethan' ? '-m' : '-s')), hh = 138, ww = (i.width / i.height) * hh; if (x + ww > w - 460) break; g.drawImage(i, x, h - 164, ww, hh); if (n === 'nethan') { g.strokeStyle = '#c98253'; g.lineWidth = 5; g.strokeRect(x, h - 164, ww, hh); } x += ww + 14; }
 });
 
 /* Circuit art shared by every board. */
