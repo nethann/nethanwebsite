@@ -6,7 +6,7 @@ import { reduced } from '../home/quality';
 import { Collections } from './Collections';
 import { Detail } from './Detail';
 import { Exhibition, Intro, Outro } from './Exhibition';
-import { EXTRA, scrollFor, standFor } from './layout';
+import { scrollFor, standFor } from './layout';
 import { opening } from './opening';
 import { Sheet } from './Sheet';
 import { asset } from './asset';
@@ -25,7 +25,7 @@ class Guard extends Component<{ onFail: (why: string) => void; children: ReactNo
 }
 
 /** Length of the scroll film, in its own seconds. */
-const END = 192 * (1 + EXTRA);
+const END = 170;
 
 export function Page() {
   const track = useRef<HTMLDivElement>(null!), stop = useRef(() => {});
@@ -59,15 +59,15 @@ export function Page() {
       // The title parts and passes on either side as the visitor steps in.
       tl.to('.intro .a', { xPercent: -26, yPercent: -36, scale: 1.7, opacity: 0, duration: 7, ease: 'power2.in' }, 0.3).to('.intro .b', { xPercent: 22, yPercent: 40, scale: 1.7, opacity: 0, duration: 7, ease: 'power2.in' }, 0.3).to('.intro .sub', { yPercent: 160, opacity: 0, duration: 3.4, ease: 'power1.in' }, 0.3);
       tl.set('.intro', { visibility: 'hidden' }, 7.5);
-      gsap.set('.outro', { opacity: 0, pointerEvents: 'none' }); tl.set('.outro', { opacity: 1, pointerEvents: 'auto' }, END - 4.5);
-      tl.fromTo('.outro > *', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 2.6, stagger: 0.7, ease: 'power2.out', immediateRender: true }, END - 4.5);
+      gsap.set('.outro', { opacity: 0, pointerEvents: 'none' }); tl.set('.outro', { opacity: 1, pointerEvents: 'auto' }, END - 7);
+      tl.fromTo('.outro > *', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 2.6, stagger: 0.7, ease: 'power2.out', immediateRender: true }, END - 7);
     });
-    const st = ScrollTrigger.create({ trigger: track.current, start: 'top top', end: 'bottom bottom', animation: tl, scrub: still() ? true : 0.7 });
-    const lenis = still() ? null : new Lenis({ lerp: 0.085 });
+    const st = ScrollTrigger.create({ trigger: track.current, start: 'top top', end: 'bottom bottom', animation: tl, scrub: still() ? true : 0.45 });
+    const lenis = still() ? null : new Lenis({ lerp: 0.12 });
     const tick = (t: number) => lenis?.raf(t * 1000);
     lenis?.on('scroll', ScrollTrigger.update); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
     const y = (t: number) => track.current.offsetTop + (track.current.offsetHeight - innerHeight) * t;
-    travel.glide = (t) => { const far = Math.abs(t - st.progress); lenis ? lenis.scrollTo(y(t), { duration: 1.4 + far * 5.5, easing: (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2) }) : scrollTo(0, y(t)); };
+    travel.glide = (t) => { const far = Math.abs(t - st.progress); lenis ? lenis.scrollTo(y(t), { duration: 1.2 + far * 3, easing: (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2) }) : scrollTo(0, y(t)); };
     travel.jump = (t) => { held = y(t); lenis?.scrollTo(held, { immediate: true, force: true }); scrollTo(0, held); };
     travel.lock = (on) => {
       if (on) { held = scrollY; lenis?.stop(); return; }
