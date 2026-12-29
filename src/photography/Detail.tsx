@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { asset } from './asset';
 import { byId, collections } from './photos';
-import { close, frame, mode, step, useView } from './state';
+import { close, flight, frame, get, mode, step, useView } from './state';
 
 /** What is known about the selected photograph, beside it or below it. Empty fields are left out. */
 export function Detail() {
@@ -22,6 +22,17 @@ export function Detail() {
     };
     addEventListener('keydown', key); return () => removeEventListener('keydown', key);
   }, [id]);
+  // From quick browse the photograph grows out of its small print, and returns to it.
+  const print = useRef<HTMLDivElement>(null), sheet = useView((v) => v.sheet), fly = !!id && sheet && !mode.flat;
+  useLayoutEffect(() => {
+    if (!fly) return;
+    const el = print.current!, path = () => {
+      const a = document.querySelector(`[data-thumb="${get().selected}"] img`)?.getBoundingClientRect(), b = el.getBoundingClientRect();
+      return a && b.width ? [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }] : null;
+    };
+    const p = path(); if (p) el.animate(p, { duration: 850, easing: 'cubic-bezier(0.6, 0, 0.15, 1)' });
+    flight.back = (then) => { const q = path(); if (!q) { then(); return; } const f = el.animate(q.reverse(), { duration: 650, easing: 'cubic-bezier(0.5, 0, 0.15, 1)', fill: 'forwards' }); f.onfinish = () => { then(); requestAnimationFrame(() => f.cancel()); }; };
+  }, [fly]);
   // A sideways swipe on the photograph turns it over.
   const touch = useRef(0);
   const p = byId[id ?? kept ?? ''];
@@ -30,10 +41,10 @@ export function Detail() {
   const px = (o: { x: number; y: number; w: number; h: number }): CSSProperties => ({ left: o.x, top: o.y, width: o.w, height: o.h });
   const settings = [x.focalLength, x.aperture, x.shutter, x.iso && `ISO\u00a0${x.iso}`].filter(Boolean).map((t) => String(t).replace(' ', '\u00a0')).join('   ');
   return (
-    <div ref={box} className={`detail${open ? ' open' : ''}${id ? ' on' : ''}${r.side ? ' side' : ''}`} role="dialog" aria-modal="true" aria-label={p.title} aria-hidden={!id} inert={!id} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="print" role="img" aria-label={p.alt} style={px(r)}
+    <div ref={box} className={`detail${open ? ' open' : ''}${id ? ' on' : ''}${r.side ? ' side' : ''}${sheet ? ' over' : ''}`} role="dialog" aria-modal="true" aria-label={p.title} aria-hidden={!id} inert={!id} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div className="print" ref={print} role="img" aria-label={p.alt} style={px(r)}
         onTouchStart={(e) => { touch.current = e.touches[0].clientX; }} onTouchEnd={(e) => { const d = e.changedTouches[0].clientX - touch.current; if (Math.abs(d) > 50) step(d < 0 ? 1 : -1); }}>
-        {mode.flat && id && <img key={id} src={asset(p.src)} alt="" style={{ backgroundImage: `url(${asset(p.thumbnail)})` }} />}
+        {(mode.flat || sheet) && id && <img key={id} src={asset(p.src)} alt="" style={{ backgroundImage: `url(${asset(p.thumbnail)})` }} />}
       </div>
       <div className="info" style={px(r.info)} data-lenis-prevent key={p.id}>
         <div className="words" aria-live="polite">

@@ -5,7 +5,7 @@
 #gallery { position: fixed; inset: 0; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
 .lit #gallery { opacity: 1; }
 #gallery canvas { display: block; touch-action: pan-y; }
-.track { position: relative; z-index: 3; height: 3640vh; }
+.track { position: relative; z-index: 3; height: 4000vh; }
 .hold { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; pointer-events: none; }
 
 .intro { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 var(--gutter); }
@@ -35,6 +35,27 @@
 .collections li button[aria-current]::after { scale: 1 1; }
 .collections .which { display: none; }
 
+/* The two views: the walk, and quick browse. */
+.views { position: fixed; z-index: 7; right: calc(var(--gutter) - 10px); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; transition: opacity 0.5s; } .views.away { opacity: 0; }
+.views button { position: relative; width: 44px; height: 44px; display: grid; place-items: center; color: #b3aca1; transition: color 0.4s; } .views button:hover, .views [aria-pressed='true'] { color: var(--ink); }
+.views svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.5; filter: drop-shadow(0 1px 5px #000); }
+.views button::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: 4px; height: 1px; background: var(--mark); scale: 0 1; transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); } .views [aria-pressed='true']::after { scale: 1 1; }
+.sheet { position: fixed; z-index: 4; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 100px var(--gutter) 130px; background: rgb(11 11 12 / 0.9); scrollbar-color: #4a453e transparent; visibility: hidden; opacity: 0; transition: opacity 0.55s, visibility 0s 0.55s, filter 0.7s; outline: none; }
+.sheet.on { visibility: visible; opacity: 1; transition: opacity 0.55s, filter 0.7s; } .sheet.held { filter: blur(14px) brightness(0.35); }
+.sheet section { max-width: 1500px; margin: 0 auto 54px; } .sheet h2 { font: italic 400 clamp(28px, 2.6vw, 46px)/1.1 var(--serif); letter-spacing: -0.02em; margin-bottom: 18px; }
+/* Rows of equal height: every picture keeps its proportions and the last row does not stretch. */
+.sheet ul { --h: clamp(190px, 21vw, 330px); display: flex; flex-wrap: wrap; gap: 20px 14px; } .sheet ul::after { content: ''; flex: 1000 1 0; margin-left: -14px; }
+.sheet li { flex: var(--r) 1 calc(var(--r) * var(--h)); max-width: calc(var(--r) * var(--h) * 1.35); translate: 0 22px; transition: translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); } .sheet.on li { translate: 0; }
+.sheet button { display: block; width: 100%; text-align: left; } .sheet img { display: block; width: 100%; aspect-ratio: var(--r); background: #17161a; transition: filter 0.4s; } .sheet button:hover img { filter: brightness(1.12); } .sheet .out img { opacity: 0; }
+.sheet span { display: block; margin-top: 7px; font-size: 14px; line-height: 1.3; color: #b9b2a7; } .sheet button:hover span { color: var(--ink); }
+.photography:has(.sheet.on) :is(.hold, .room) { opacity: 0; } .photography:has(.sheet.on) #gallery { opacity: 0.25; filter: blur(8px); }
+.photography:has(.sheet.on) .collections::after { content: ''; position: fixed; z-index: -1; inset: auto 0 0; height: 110px; background: linear-gradient(transparent, rgb(9 9 10 / 0.94) 55%); }
+.photography:has(.sheet.on) .bar { background: rgb(9 9 10 / 0.92); }
+html:has(.flat .sheet.on), html.flat:has(.sheet.on) { overflow: hidden; }
+.detail.over.on { background: rgb(9 9 10 / 0.35); }
+.opening { display: flex; align-items: center; gap: clamp(10px, 1.8vw, 28px); padding: 0 var(--gutter); } .opening li { flex: 1 1 0; } .opening li:nth-child(even) { translate: 0 28px; } .opening :is(button, img) { display: block; width: 100%; }
+@media (max-width: 760px) { .opening { flex-wrap: wrap; } .opening li { flex-basis: 28%; } .opening li:nth-child(even) { translate: none; } .sheet { padding-top: 84px; } .sheet ul { --h: 215px; } }
+
 .detail { position: fixed; inset: 0; z-index: 25; visibility: hidden; pointer-events: none; }
 .detail.on { visibility: visible; pointer-events: auto; touch-action: none; }
 .detail .print, .detail .info { position: absolute; }
@@ -63,7 +84,7 @@
 .photography:has(.detail.on) .bar { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
 
 @media (max-aspect-ratio: 1.05/1), (max-width: 759px) {
-  .track { height: 2870vh; }
+  .track { height: 3150vh; }
   .photography h1 { font-size: clamp(46px, 14.6vw, 130px); }
   .outro { left: var(--gutter); right: var(--gutter); width: auto; top: auto; bottom: 74px; translate: none; }
   .outro::before { content: ''; position: absolute; z-index: -1; inset: -90px calc(var(--gutter) * -1) -80px; background: linear-gradient(transparent, rgb(9 9 10 / 0.9) 40%); }
@@ -72,7 +93,7 @@
   .detail h2 { font-size: 32px; } .detail .story { margin: 0.7em 0 1.1em; }
   .detail .turn { left: 0; right: 0; bottom: 0; justify-content: space-between; padding: 6px 20px max(8px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(9 9 10 / 0.92) 45%); }
 }
-@media (max-width: 620px) {
+@media (max-width: 1080px) {
   .collections { justify-content: flex-start; flex-direction: column-reverse; align-items: flex-start; left: var(--gutter); }
   .collections .which { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 550; }
   .collections .which::after { content: ''; width: 7px; height: 7px; border: solid var(--mark); border-width: 1.5px 1.5px 0 0; rotate: -45deg; translate: 0 2px; transition: rotate 0.4s; }
@@ -97,3 +118,5 @@ html:is(.flat, .plain, :not(.js)) .photography .outro { min-height: 0; padding: 
 .js:not(.ready, .plain) .photography :is(.hang, .outro) { display: none; }
 .flat .photography .outro::before { display: none; }
 html:not(.keys) .detail button:focus-visible { outline: none; } /* the ring is for keyboard visitors; opening with a click also moves focus to Close */
+/* A phone on its side: the open list of collections stands in two columns. */
+@media (max-width: 1080px) and (max-height: 460px) { .collections ul { display: grid; grid-template-columns: auto auto; column-gap: 34px; } }

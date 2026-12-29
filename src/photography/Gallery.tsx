@@ -6,9 +6,10 @@ import * as THREE from 'three';
 import { settings, tier } from '../home/quality';
 import { FloatingPhotograph } from './FloatingPhotograph';
 import { Hall } from './Hall';
-import { place } from './layout';
+import { along, entrance, home, place } from './layout';
+import { opening } from './opening';
 import { byId, photos } from './photos';
-import { gallery, get } from './state';
+import { gallery, get, useView } from './state';
 import { load, useRenderer } from './textures';
 import { Lens, Visitor } from './Visitor';
 
@@ -20,7 +21,7 @@ function HoverLabel() {
     const id = get().hover, on = id && !get().selected;
     el.classList.toggle('on', !!on);
     if (!on) return;
-    const p = byId[id], a = place(id, size.width / size.height), v = new THREE.Vector3(-(a.h * p.ratio) / 2, -a.h / 2, 0).applyEuler(new THREE.Euler(0, a.turn * 0.4, 0)).add(new THREE.Vector3(a.x, a.y, a.z)).project(camera);
+    const p = byId[id], k = size.width / size.height, first = entrance(id, k), a = home(first, along(gallery.t)) ? place(id, k) : first!, v = new THREE.Vector3(-(a.h * p.ratio) / 2, -a.h / 2, 0).applyEuler(new THREE.Euler(0, a.turn * 0.4, 0)).add(new THREE.Vector3(a.x, a.y, a.z)).project(camera);
     if (el.textContent !== p.title) el.textContent = p.title;
     const x = Math.min(size.width - el.offsetWidth - 20, Math.max(20, (v.x * 0.5 + 0.5) * size.width)), y = Math.min(size.height - 96, (0.5 - v.y * 0.5) * size.height + 12);
     el.style.transform = `translate(${x}px, ${y}px)`;
@@ -34,7 +35,7 @@ function Enter({ still, onReady }: { still: boolean; onReady: () => void }) {
     useRenderer(gl);
     // Wait briefly for the first prints, then bring the lights up.
     let on = true;
-    Promise.race([Promise.all(photos.slice(0, 7).map((p) => load(p, 'thumbnail'))), new Promise((r) => setTimeout(r, 3500))]).then(() => {
+    Promise.race([Promise.all(opening().map((id) => load(byId[id], 'thumbnail'))), new Promise((r) => setTimeout(r, 3500))]).then(() => {
       if (!on) return;
       onReady();
       if (still) { gallery.awake = 1; let k = 1; Object.assign(window, { __draw: (n = 1, dt = 0.033) => { for (let i = 0; i < n; i++) advance((k += dt)); } }); return; }
@@ -47,8 +48,11 @@ function Enter({ still, onReady }: { still: boolean; onReady: () => void }) {
 
 export function Gallery({ still, onReady, onFail }: { still: boolean; onReady: () => void; onFail: (why: string) => void }) {
   const [dpr, setDpr] = useState(Math.min(devicePixelRatio, settings.dpr));
+  // The room rests while the quick browse view covers it.
+  const sheet = useView((v) => v.sheet), [rest, setRest] = useState(false);
+  useEffect(() => { if (!sheet) { setRest(false); return; } const t = setTimeout(() => setRest(true), 700); return () => clearTimeout(t); }, [sheet]);
   return (
-    <Canvas flat dpr={dpr} frameloop={still ? 'never' : 'always'} eventSource={document.getElementById('root')!} eventPrefix="client"
+    <Canvas flat dpr={dpr} frameloop={still ? 'never' : rest ? 'demand' : 'always'} eventSource={document.getElementById('root')!} eventPrefix="client"
       camera={{ fov: 38, near: 0.3, far: 90 }}
       gl={(p) => {
         let r: THREE.WebGLRenderer | null = null;

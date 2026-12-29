@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { useSyncExternalStore } from 'react';
 import { photos, type CollectionId } from './photos';
-import { collectionAt, along, scrollFor, standFor } from './layout';
+import { collectionAt, along, scrollFor, standFor, startOf } from './layout';
 
 /** Values that change every frame. The 3D reads them directly, without React. */
 export const gallery = {
@@ -18,8 +18,8 @@ export const gallery = {
 };
 
 /** Values the page shows. */
-type View = { selected: string | null; open: boolean; hover: string | null; collection: CollectionId };
-let view: View = { selected: null, open: false, hover: null, collection: 'landscapes' };
+type View = { selected: string | null; open: boolean; hover: string | null; collection: CollectionId; /** Quick browse is open. */ sheet: boolean };
+let view: View = { selected: null, open: false, hover: null, collection: 'landscapes', sheet: false };
 const heard = new Set<() => void>();
 export const get = () => view;
 export const set = (v: Partial<View>) => { if (Object.keys(v).every((k) => view[k as keyof View] === v[k as keyof View])) return; view = { ...view, ...v }; heard.forEach((f) => f()); };
@@ -28,6 +28,20 @@ export const useView = <T,>(pick: (v: View) => T) => useSyncExternalStore((f) =>
 /** The page's scroll, supplied by Page.tsx. `jump` moves without animation, `glide` travels there. */
 export const travel = { jump: (_: number) => {}, glide: (_: number) => {}, lock: (_: boolean) => {} };
 export const move = (t: number) => { gallery.t = t; set({ collection: collectionAt(along(t)) }); };
+
+/* ---------- the two views ------------------------------------------------------ */
+/** The collection the visitor stood in when quick browse opened. */
+let left: CollectionId = 'landscapes';
+/** Changes between the cinematic gallery and quick browse. The walk waits where the visitor left it, or continues at the collection chosen meanwhile. */
+export function browse(on: boolean) {
+  if (view.selected || view.sheet === on) return;
+  if (on) { left = view.collection; travel.lock(true); set({ sheet: true, hover: null }); return; }
+  const to = view.collection;
+  if (to !== left) { if (mode.flat) document.getElementById(to)?.scrollIntoView(); else { const t = startOf(to); travel.jump(t); move(t); } }
+  set({ sheet: false }); travel.lock(false);
+}
+/** Pictures lie flat on the page, without the 3D flight. */
+export const plain = () => mode.flat || view.sheet;
 
 /* ---------- the selection ----------------------------------------------------- */
 let film: gsap.core.Timeline | null = null, turning = false, from: HTMLElement | null = null;
@@ -40,7 +54,7 @@ export function select(id: string) {
   from = document.activeElement as HTMLElement | null;
   travel.lock(true);
   set({ selected: id, hover: null });
-  if (mode.flat) { set({ open: true }); return; }
+  if (plain()) { set({ open: true }); return; }
   film?.kill(); gallery.flip = 0;
   // The print leaves its place, turns once and comes to rest. Its words follow it.
   film = gsap.timeline({ onReverseComplete: done })
@@ -50,24 +64,29 @@ export function select(id: string) {
 }
 function done() {
   // Focus returns to the photograph's own entry when it was opened with the keyboard, also after Next.
-  const entry = from?.dataset?.id && view.selected ? document.querySelector<HTMLElement>(`.index [data-id="${view.selected}"]`) : from;
-  entry?.focus?.({ preventScroll: true }); from = null;
-  set({ selected: null, open: false }); travel.lock(false);
+  const entry = (from?.dataset?.id || from?.dataset?.thumb) && view.selected ? document.querySelector<HTMLElement>(view.sheet ? `[data-thumb="${view.selected}"]` : `.index [data-id="${view.selected}"]`) : from;
+  from = null;
+  set({ selected: null, open: false }); if (!view.sheet) travel.lock(false);
+  requestAnimationFrame(() => entry?.focus?.({ preventScroll: true })); // once the page behind can take it again
 }
 
 export function close() {
   if (!view.selected || turning) return;
   set({ open: false });
+  if (view.sheet && !mode.flat) { flight.back(done); return; }
   if (mode.flat || !film) { done(); return; }
   // The same film, run backwards.
   gsap.delayedCall(film.progress() > 0.8 ? 0.22 : 0, () => film?.timeScale(1.12).reverse());
 }
 
+/** Supplied by Detail.tsx: carries a photograph of quick browse back to its place. */
+export const flight = { back: (then: () => void) => then() };
+
 /** Turns the photograph over: the other side is the next one. The room follows behind the blur. */
 export function step(by: 1 | -1) {
   if (!view.selected || !view.open || turning) return;
   const i = photos.findIndex((p) => p.id === view.selected), next = photos[(i + by + photos.length) % photos.length].id;
-  if (mode.flat) { set({ selected: next }); return; }
+  if (plain()) { set({ selected: next }); return; }
   turning = true; set({ open: false });
   const t = scrollFor(standFor(next)); travel.jump(t);
   gsap.timeline({ onComplete: () => { turning = false; gallery.flip = 0; } })

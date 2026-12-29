@@ -11,9 +11,25 @@ date, collection, location and optional camera details. Empty fields are not sho
 - **Collections**: rename, reorder or extend the `collections` list. A new collection also needs a start distance in `layout.ts` (`first`).
 - **A new photograph** needs `public/photos/<id>-l.jpg` (up to 2400 px), `-m.jpg` (1280 px) and `-s.jpg` (560 px), an entry in `photos.ts`, and a place in `layout.ts`. In development the console names any photograph without a place.
 
+## The opening
+
+Five photographs from five collections hang at the entrance, behind the title. `opening.ts` picks them by curated chance: its notes give each
+photograph a brightness, a main color and a motif, and an opening never repeats a motif, mixes wide and tall, bright and dark, and leaves out what the last three visits opened with.
+The choice is kept in the browser: the same five for the whole visit, others on the next one. A new photograph should get a line in `notes`.
+
+The entrance is 32 units long (`ENTRY`, `slots` and `entrance()` in `layout.ts`). Once the visitor has walked past one of the five it hangs in its own place
+further along, so no photograph is ever shown twice and the walk is complete.
+
+## The two views
+
+The two icons at the lower right change between the cinematic gallery (default) and quick browse (`Sheet.tsx`): all 39 photographs in rows,
+at their own proportions, collection by collection. The collection names move the view that is open. The walk waits underneath and stops drawing;
+returning continues at the same spot, or at another collection if the visitor moved to one meanwhile.
+Photographs open in the same viewer from both.
+
 ## Space
 
-One dark hall, 275 units long, with a polished floor. The visitor's eye is at 0 and the floor at -3.7.
+One dark hall, 275 units long after the entrance, with a polished floor. The visitor's eye is at 0 and the floor at -3.7.
 Each photograph has `[across, height, distance, printed height, turn]` in `layout.ts`. Printed heights run from 1.7
 (intimate, close to the path) to 8.2 (fills the screen). Every collection has small prints near the path and at least one large
 one that the path is aimed at and then swings around, so the scene is composed at each stop and not scattered.
@@ -56,6 +72,6 @@ With reduced motion, without WebGL or without scripts, the same photographs hang
 ## Files
 
 `photos.ts` catalogue, `layout.ts` places and path, `state.ts` selection and its choreography, `textures.ts` loading,
-`FloatingPhotograph.tsx`, `Hall.tsx` environment, `Visitor.tsx` camera and lens, `Collections.tsx` selector, `Detail.tsx` information, `Page.tsx` assembly.
+`FloatingPhotograph.tsx`, `Hall.tsx` environment, `Visitor.tsx` camera and lens, `Collections.tsx` selector and view switch, `opening.ts` the opening, `Sheet.tsx` quick browse, `Detail.tsx` information, `Page.tsx` assembly.
 
 Design aid: open `/photography/#still`, then call `__at(t)` and `__draw()` in the console to see the gallery at scroll position `t` (0 to 1).
