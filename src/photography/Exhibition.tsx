@@ -1,9 +1,10 @@
 import { asset } from './asset';
 import { collections, photos } from './photos';
+import { select } from './state';
 
 /**
  * The exhibition as a page: written into the HTML for search engines and visitors without scripts,
- * and replaced by the gallery when the page starts.
+ * and used in place of the 3D when motion is reduced or graphics are unavailable.
  */
 export function Exhibition() {
   return (
@@ -13,7 +14,7 @@ export function Exhibition() {
           <h2 id={`h-${c.id}`}>{c.name}</h2>
           {photos.filter((p) => p.collection === c.id).map((p) => (
             <figure key={p.id} style={{ '--r': p.ratio } as React.CSSProperties}>
-              <a href={asset(p.src)}><img src={asset(p.medium)} alt={p.alt} width={Math.round(1000 * p.ratio)} height={1000} loading="lazy" /></a>
+              <a href={asset(p.src)} onClick={(e) => { e.preventDefault(); select(p.id); }}><img src={asset(p.medium)} alt={p.alt} width={Math.round(1000 * p.ratio)} height={1000} loading="lazy" /></a>
               <figcaption><b>{p.title}</b> {p.description}</figcaption>
             </figure>
           ))}

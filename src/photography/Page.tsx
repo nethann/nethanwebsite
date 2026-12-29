@@ -1,16 +1,17 @@
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { reduced } from '../home/quality';
-import { asset } from './asset';
-import { compose, entrance, type Rect } from './compose';
+import { Collections } from './Collections';
 import { Detail } from './Detail';
-import { Arrow, Dock } from './Dock';
-import { Intro, Outro } from './Exhibition';
+import { Exhibition, Intro, Outro } from './Exhibition';
+import { EXTRA, scrollFor, standFor } from './layout';
 import { opening } from './opening';
-import { byId } from './photos';
 import { Sheet } from './Sheet';
-import { arrange, gallery, get, mode, resize, rooms, select, set, travel, turn, useView } from './state';
-import { load } from './textures';
+import { asset } from './asset';
+import { byId, photos } from './photos';
+import { gallery, get, mode, move, select, set, travel, useView } from './state';
 
 const Gallery = lazy(() => import('./Gallery').then((m) => ({ default: m.Gallery })));
 const html = () => document.documentElement;
@@ -23,37 +24,14 @@ class Guard extends Component<{ onFail: (why: string) => void; children: ReactNo
   render() { return this.state.out ? null : this.props.children; }
 }
 
-/**
- * A button exactly where each photograph rests: what the pointer, a finger, the keyboard and a screen
- * reader use. Without 3D the picture itself is in it.
- */
-function Slots({ flat }: { flat: boolean }) {
-  const w = useView((v) => v.w), h = useView((v) => v.h), inside = useView((v) => v.inside), scene = useView((v) => v.scene), now = useView((v) => v.collection), hover = useView((v) => v.hover);
-  if (!w) return null;
-  const at: Map<string, Rect> = inside ? compose(rooms(now)[scene] ?? [], w, h) : entrance(opening(), w, h);
-  return (
-    <ul className={`slots${inside ? '' : ' dim'}`} aria-label="Photographs">
-      {[...at].map(([id, r]) => {
-        const p = byId[id];
-        return (
-          <li key={id} style={{ left: r.x, top: r.y, width: r.w, height: r.h }}>
-            <button type="button" data-slot={id} aria-label={`${p.title}. ${p.alt}`} onClick={() => select(id)} onPointerDown={() => { if (!flat) load(p, 'src'); }}
-              onPointerEnter={(e) => e.pointerType !== 'touch' && set({ hover: id })} onPointerLeave={() => get().hover === id && set({ hover: null })} onFocus={(e) => e.currentTarget.matches(':focus-visible') && set({ hover: id })} onBlur={() => get().hover === id && set({ hover: null })}>
-              {flat && <img src={asset(p.medium)} alt="" decoding="async" />}
-              <span className={hover === id ? 'on' : undefined}>{p.title}</span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
+/** Length of the scroll film, in its own seconds. */
+const END = 192 * (1 + EXTRA);
 
 export function Page() {
-  const track = useRef<HTMLDivElement>(null!), hold = useRef<HTMLDivElement>(null!), intro = useRef<HTMLElement>(null!), ending = useRef<HTMLElement>(null!), stop = useRef(() => {});
+  const track = useRef<HTMLDivElement>(null!), stop = useRef(() => {});
   const [flat, setFlat] = useState(reduced), [mounted, setMounted] = useState(false);
-  const kind = useView((v) => v.look), inside = useView((v) => v.inside), held = useView((v) => !!v.selected), many = useView((v) => (v.w ? rooms().length > 1 : false));
-  const fail = useCallback((why: string) => { console.warn('gallery:', why); stop.current(); set({ selected: null, open: false }); mode.flat = true; setFlat(true); }, []);
+  const sheet = useView((v) => v.sheet);
+  const fail = useCallback((why: string) => { console.warn('gallery:', why); stop.current(); set({ selected: null, open: false }); setFlat(true); }, []);
   const ready = useCallback(() => html().classList.add('lit'), []);
 
   useEffect(() => {
@@ -62,60 +40,83 @@ export function Page() {
     return () => { removeEventListener('keydown', keys, true); removeEventListener('pointerdown', keys, true); };
   }, []);
 
-  // The two stops of the page: the opening, and the gallery half a screen further down.
   useEffect(() => {
-    mode.flat = flat; html().classList.toggle('flat', flat);
-    const ground = () => track.current.offsetTop + track.current.offsetHeight - hold.current.offsetHeight, glide = (y: number) => scrollTo({ top: y, behavior: flat ? 'instant' : 'smooth' });
-    travel.ground = ground; travel.enter = () => glide(ground()); travel.scroll = (y) => scrollTo({ top: y, behavior: 'instant' });
-    let going: gsap.core.Tween | null = null;
-    const read = () => {
-      const y = scrollY, i = y > ground() * 0.45, past = ending.current.getBoundingClientRect().top < innerHeight * 0.75;
-      if (i !== get().inside) { set({ inside: i, hover: null }); if (flat || still()) gallery.k = +i; else { going?.kill(); going = gsap.to(gallery, { k: +i, duration: 1.25, ease: 'sine.inOut' }); } }
-      if (past !== get().past) set({ past });
-    };
-    // When the window changes, a visitor standing in the gallery stays there.
-    let was = ground();
-    const fit = () => { const there = get().inside && !get().past && get().look === 'gallery' && ground() !== was; resize(hold.current.clientWidth, hold.current.clientHeight); was = ground(); if (there) travel.scroll(was); read(); };
-    const o = new ResizeObserver(fit); o.observe(hold.current); fit(); arrange();
-    addEventListener('scroll', read, { passive: true });
-    html().classList.add('ready');
-    return () => { o.disconnect(); removeEventListener('scroll', read); going?.kill(); };
+    if (!flat) return;
+    mode.flat = true; html().classList.add('flat', 'ready');
+    const seen = new IntersectionObserver((e) => e.forEach((x) => x.isIntersecting && !get().sheet && set({ collection: x.target.id as never })), { rootMargin: '-45% 0px -50%' });
+    document.querySelectorAll('.hang > section').forEach((s) => seen.observe(s));
+    return () => seen.disconnect();
   }, [flat]);
-
-  // To the side: arrow keys, a swipe, or a sideways wheel.
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (get().selected || !get().inside || get().past || e.altKey || e.metaKey || e.ctrlKey) return; if (e.key === 'ArrowRight') turn(1); else if (e.key === 'ArrowLeft') turn(-1); };
-    let last = 0; const wheel = (e: WheelEvent) => { if (!get().inside || get().selected || get().look !== 'gallery' || Math.abs(e.deltaX) < 14 || Math.abs(e.deltaX) < 1.4 * Math.abs(e.deltaY)) return; e.preventDefault(); if (e.timeStamp - last > 650) turn(e.deltaX > 0 ? 1 : -1); last = e.timeStamp; };
-    const el = hold.current; addEventListener('keydown', key); el.addEventListener('wheel', wheel, { passive: false });
-    return () => { removeEventListener('keydown', key); el.removeEventListener('wheel', wheel); };
-  }, []);
-  const touch = useRef([0, 0]);
 
   useEffect(() => {
     if (flat) return;
     setMounted(true);
-    const back = (e: PageTransitionEvent) => { if (e.persisted) location.reload(); }; addEventListener('pageshow', back);
-    // Design aid: with #still the loop is off; __draw(n, dt) draws frames.
-    if (still()) Object.assign(window, { __g: gallery, __set: set, __arrange: arrange });
-    stop.current = () => removeEventListener('pageshow', back);
+    gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
+    const film = { t: 0 }; let tl!: gsap.core.Timeline, held: number | null = null;
+    const ctx = gsap.context(() => {
+      tl = gsap.timeline({ paused: true, onUpdate: () => { if (!get().selected && !get().sheet) move(film.t); } });
+      tl.to(film, { t: 1, duration: END, ease: 'none' }, 0);
+      // The title parts and passes on either side as the visitor steps in.
+      tl.to('.intro .a', { xPercent: -26, yPercent: -36, scale: 1.7, opacity: 0, duration: 7, ease: 'power2.in' }, 0.3).to('.intro .b', { xPercent: 22, yPercent: 40, scale: 1.7, opacity: 0, duration: 7, ease: 'power2.in' }, 0.3).to('.intro .sub', { yPercent: 160, opacity: 0, duration: 3.4, ease: 'power1.in' }, 0.3);
+      tl.set('.intro', { visibility: 'hidden' }, 7.5);
+      gsap.set('.outro', { opacity: 0, pointerEvents: 'none' }); tl.set('.outro', { opacity: 1, pointerEvents: 'auto' }, END - 4.5);
+      tl.fromTo('.outro > *', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 2.6, stagger: 0.7, ease: 'power2.out', immediateRender: true }, END - 4.5);
+    });
+    const st = ScrollTrigger.create({ trigger: track.current, start: 'top top', end: 'bottom bottom', animation: tl, scrub: still() ? true : 0.7 });
+    const lenis = still() ? null : new Lenis({ lerp: 0.085 });
+    const tick = (t: number) => lenis?.raf(t * 1000);
+    lenis?.on('scroll', ScrollTrigger.update); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
+    const y = (t: number) => track.current.offsetTop + (track.current.offsetHeight - innerHeight) * t;
+    travel.glide = (t) => { const far = Math.abs(t - st.progress); lenis ? lenis.scrollTo(y(t), { duration: 1.4 + far * 5.5, easing: (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2) }) : scrollTo(0, y(t)); };
+    travel.jump = (t) => { held = y(t); lenis?.scrollTo(held, { immediate: true, force: true }); scrollTo(0, held); };
+    travel.lock = (on) => {
+      if (on) { held = scrollY; lenis?.stop(); return; }
+      // Continue from exactly where the visitor stood.
+      if (held !== null) { scrollTo(0, held); lenis?.scrollTo(held, { immediate: true, force: true }); }
+      st.update(); st.getTween?.()?.progress(1); held = null; lenis?.start();
+    };
+    const keep = () => { if (held !== null && Math.abs(scrollY - held) > 1) scrollTo(0, held); };
+    addEventListener('scroll', keep, { passive: true });
+    const show = (e: PageTransitionEvent) => { if (e.persisted) location.reload(); }; addEventListener('pageshow', show);
+    tl.progress(0.0001).progress(st.progress); move(film.t);
+    html().classList.add('ready');
+    // Design aid: with #still the loop is off and __at(t) draws the gallery at scroll position t.
+    if (still()) Object.assign(window, { __at: (t: number, p?: Partial<typeof gallery> & { id?: string }) => { st.disable(false); tl.progress(t); const { id = null, ...rest } = p ?? {}; set({ selected: id, open: !!id && (rest.focus ?? 0) > 0.95 }); Object.assign(gallery, { focus: 0, veil: 0, flip: 0 }, rest); } });
+    let ended = false;
+    stop.current = () => { if (ended) return; ended = true; st.kill(); tl.kill(); ctx.revert(); lenis?.destroy(); gsap.ticker.remove(tick); removeEventListener('scroll', keep); removeEventListener('pageshow', show); Object.assign(travel, { jump: () => {}, glide: () => {}, lock: () => {} }); };
     return () => stop.current();
   }, [flat]);
 
+  if (flat) return (
+    <>
+      <div className="room" inert={sheet}>
+        <header className="intro"><Intro /></header>
+        <ul className="opening" aria-label="Today's opening">{opening().map((id) => <li key={id} style={{ flexGrow: byId[id].ratio }}><button type="button" aria-label={`${byId[id].title}. ${byId[id].alt}`} onClick={() => select(id)}><img src={asset(byId[id].medium)} alt="" style={{ aspectRatio: byId[id].ratio }} /></button></li>)}</ul>
+        <Exhibition /><footer className="outro"><Outro /></footer>
+      </div>
+      <Collections onPick={(id) => document.getElementById(id)?.scrollIntoView()} /><Sheet /><Detail />
+    </>
+  );
   return (
     <>
-      <div className={`track${kind === 'sheet' ? ' as-sheet' : ''}${inside ? ' inside' : ''}`} ref={track}>
-        <div className="hold" ref={hold} onTouchStart={(e) => { touch.current = [e.touches[0].clientX, e.touches[0].clientY]; }}
-          onTouchEnd={(e) => { const t = e.changedTouches[0], d = t.clientX - touch.current[0]; if (inside && Math.abs(d) > 45 && Math.abs(d) > 1.6 * Math.abs(t.clientY - touch.current[1])) turn(d < 0 ? 1 : -1); }}>
-          {mounted && !flat && <div id="gallery" className={kind === 'sheet' ? (held ? 'fixed over' : 'fixed') : undefined} aria-hidden="true"><Guard onFail={fail}><Suspense fallback={null}><Gallery still={still()} onReady={ready} onFail={fail} /></Suspense></Guard></div>}
-          {(kind === 'gallery' || !inside) && <Slots flat={flat} />}
-          <header className="intro" ref={intro} inert={inside}><Intro /><button type="button" className="enter" onClick={() => travel.enter()}>Enter the gallery</button></header>
-          {many && kind === 'gallery' && inside && <><button type="button" className="edge back" tabIndex={-1} aria-hidden="true" onClick={() => turn(-1)}><Arrow back /></button><button type="button" className="edge on" tabIndex={-1} aria-hidden="true" onClick={() => turn(1)}><Arrow /></button></>}
+      {mounted && <div id="gallery" aria-hidden="true"><Guard onFail={fail}><Suspense fallback={null}><Gallery still={still()} onReady={ready} onFail={fail} /></Suspense></Guard></div>}
+      <div className="track" ref={track} inert={sheet}>
+        <div className="hold">
+          <header className="intro"><Intro /></header>
+          {/* The photographs as a list, for the keyboard and for screen readers. Focusing one walks to it. */}
+          <ul className="index" aria-label="Photographs">
+            {photos.map((p) => (
+              <li key={p.id}><button type="button" data-id={p.id} aria-label={`${p.title}. ${p.alt}`}
+                onFocus={(e) => { if (e.currentTarget.matches(':focus-visible') && !get().selected) { travel.glide(scrollFor(standFor(p.id))); set({ hover: p.id }); } }}
+                onBlur={() => { if (get().hover === p.id) set({ hover: null }); }}
+                onClick={() => select(p.id)} /></li>
+            ))}
+          </ul>
+          <footer className="outro"><Outro /></footer>
         </div>
       </div>
-      <Dock />
-      {kind === 'sheet' && <Sheet />}
-      <footer className="outro" ref={ending}><Outro /></footer>
-      <Detail />
+      <p id="hovername" aria-hidden="true" />
+      <Collections /><Sheet /><Detail />
     </>
   );
 }

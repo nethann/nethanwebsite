@@ -18,6 +18,8 @@ const notes: Record<string, Note> = {
   monkey: ['mid', 'gray', 'animal'], mallard: ['light', 'gray', 'birds'], bear: ['dark', 'gray', 'animal'], portrait: ['dark', 'orange', 'person'],
 };
 const note = (id: string): Note => notes[id] ?? ['mid', 'gray', id];
+/** 2 for a bright photograph, 0 for a dark one. */
+export const light = (id: string) => ['dark', 'mid', 'light'].indexOf(note(id)[0]);
 const count = (a: string[]) => Math.max(...Object.values(a.reduce<Record<string, number>>((n, x) => ({ ...n, [x]: (n[x] ?? 0) + 1 }), {})));
 
 /** 0 is a balanced opening. Anything more says how far off it is. */
@@ -49,14 +51,4 @@ export function opening() {
   now = pick(seen);
   write(() => sessionStorage, NOW, now); write(() => localStorage, BEFORE, [...now, ...seen].slice(0, RECENT));
   return now;
-}
-/** Every photograph, beginning with the opening and mixing collections and motifs from there. */
-export function mixed(first: string[]) {
-  const out = [...first], left = photos.map((p) => p.id).filter((id) => !first.includes(id));
-  while (left.length) {
-    const near = out.slice(-4), rest = (id: string) => left.filter((x) => byId[x].collection === byId[id].collection).length;
-    const cost = (id: string) => near.filter((x) => note(x)[2] === note(id)[2]).length * 9 + near.filter((x) => byId[x].collection === byId[id].collection).length * 4 + near.filter((x) => note(x)[1] === note(id)[1]).length - rest(id) * 1.2;
-    left.sort((a, b) => cost(a) - cost(b)); out.push(left.shift()!);
-  }
-  return out;
 }
