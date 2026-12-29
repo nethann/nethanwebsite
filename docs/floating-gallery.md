@@ -8,8 +8,8 @@ date, collection, location and optional camera details. Empty fields are not sho
 - **Descriptions** only say what is in the picture. Replace them with the stories behind them.
 - **Dates and locations** are empty. The camera files say March 2026 but were edited in October 2025, so the camera's clock was wrong.
 - **Added December 2026**: 16 photographs (the green hills, beach, waterfalls, turtle, wooden house, vintage cars, bonfire, burger and monkey) and the Cars collection.
-- **Collections**: rename, reorder or extend the `collections` list. A new collection also needs a start distance in `layout.ts` (`first`).
-- **A new photograph** needs `public/photos/<id>-l.jpg` (up to 2400 px), `-m.jpg` (1280 px) and `-s.jpg` (560 px), an entry in `photos.ts`, and a place in `layout.ts`. In development the console names any photograph without a place.
+- **Collections**: rename, reorder or extend the `collections` list.
+- **A new photograph** needs `public/photos/<id>-l.jpg` (up to 2400 px), `-m.jpg` (1280 px) and `-s.jpg` (560 px), and an entry in `photos.ts`. It gets its place by itself.
 
 ## The opening
 
@@ -17,7 +17,7 @@ Five photographs from five collections hang at the entrance, behind the title. `
 photograph a brightness, a main color and a motif, and an opening never repeats a motif, mixes wide and tall, bright and dark, and leaves out what the last three visits opened with.
 The choice is kept in the browser: the same five for the whole visit, others on the next one. A new photograph should get a line in `notes`.
 
-The entrance is 32 units long (`ENTRY`, `slots` and `entrance()` in `layout.ts`). Once the visitor has walked past one of the five it hangs in its own place
+The entrance is 23 units long (`ENTRY`, `slots` and `entrance()` in `layout.ts`). Once the visitor has walked past one of the five it hangs in its own place
 further along, so no photograph is ever shown twice and the walk is complete.
 
 ## The two views
@@ -29,19 +29,19 @@ Photographs open in the same viewer from both.
 
 ## Space
 
-One dark hall, 275 units long after the entrance, with a polished floor. The visitor's eye is at 0 and the floor at -3.7.
-Each photograph has `[across, height, distance, printed height, turn]` in `layout.ts`. Printed heights run from 1.7
-(intimate, close to the path) to 8.2 (fills the screen). Every collection has small prints near the path and at least one large
-one that the path is aimed at and then swings around, so the scene is composed at each stop and not scattered.
+One dark aisle with a polished floor that bends gently from side to side. The visitor's eye is at about 0.1 and the floor at -3.7.
+The photographs hang by turns on the left and right, close to the aisle and 4.3 units apart, in the order of `photos.ts`. Wide prints and new collections get a little more room.
+`layout.ts` computes every place and size from the window: from the point where the visitor meets a print (8 units away, 11 for wide ones) it is whole and in view.
+`usual` and `special` hold the small differences in size, height and distance that keep the row alive.
 Fourteen prints have a pool of light on a wall behind them, which gives them a cast shadow. All of them have a reflection and a pool of light on the floor.
 
 Order: Landscapes, Nature, Architecture, Cars, Street photography, Still life, Portraits, ending at the photographer.
 
 ## Camera
 
-Three smooth curves over distance (position across, height, and a point nine units ahead to look toward), so the camera
-never jerks. A fourth curve turns scroll into distance and slows down in front of the largest photographs.
-Tall screens narrow the hall, shrink the prints a little and widen the lens.
+The visitor walks along the aisle and looks nine units ahead along it. Scrolling moves evenly; the length of the walk on the page is the height of `.track` in
+`photography.css` (17 screens, 15 on phones). A lower number makes the scroll faster.
+Tall screens narrow the hall and widen the lens.
 
 ## Selecting a photograph
 

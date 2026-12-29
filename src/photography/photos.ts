@@ -31,7 +31,7 @@ export type Photo = {
   exif?: Exif;
 };
 
-/** In the order the visitor meets them. Rename freely; positions are in layout.ts. */
+/** In the order the visitor meets them. Rename freely; positions follow in layout.ts. */
 export const collections: { id: CollectionId; name: string }[] = [
   { id: 'landscapes', name: 'Landscapes' },
   { id: 'nature', name: 'Nature' },
