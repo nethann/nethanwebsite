@@ -1,15 +1,16 @@
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { FLOOR, LENGTH } from './layout';
+import { floorAt } from './compose';
 import { gallery } from './state';
 
 /** The room itself: a dark polished floor, a warm haze low in the distance and a little dust. */
 export function Hall({ dust }: { dust: number }) {
+  const size = useThree((s) => s.size), FLOOR = floorAt(size.width, size.height);
   const floor = useRef<THREE.Mesh>(null!), haze = useRef<THREE.Mesh>(null!), motes = useRef<THREE.ShaderMaterial>(null!);
   const points = useMemo(() => {
     const p: number[] = [], k: number[] = []; let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < dust; i++) { p.push((r() - 0.5) * 16, FLOOR + r() * 8, -r() * (LENGTH + 14)); k.push(r()); }
+    for (let i = 0; i < dust; i++) { p.push((r() - 0.5) * 16, -3.4 + r() * 7, -2 - r() * 18); k.push(r()); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('k', new THREE.Float32BufferAttribute(k, 1)); return g;
   }, [dust]);
   useFrame(({ camera, clock }) => {

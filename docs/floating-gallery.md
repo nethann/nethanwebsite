@@ -1,5 +1,7 @@
 # The Floating Gallery (`/photography`)
 
+An opening, one gallery that changes in place, and a short ending. About two screens in all.
+
 ## To change the photographs
 
 Everything about them is in `src/photography/photos.ts`: id, the three image files, title, description,
@@ -7,55 +9,49 @@ date, collection, location and optional camera details. Empty fields are not sho
 
 - **Descriptions** only say what is in the picture. Replace them with the stories behind them.
 - **Dates and locations** are empty. The camera files say March 2026 but were edited in October 2025, so the camera's clock was wrong.
-- **Added December 2026**: 16 photographs (the green hills, beach, waterfalls, turtle, wooden house, vintage cars, bonfire, burger and monkey) and the Cars collection.
-- **Collections**: rename, reorder or extend the `collections` list. A new collection also needs a start distance in `layout.ts` (`first`).
-- **A new photograph** needs `public/photos/<id>-l.jpg` (up to 2400 px), `-m.jpg` (1280 px) and `-s.jpg` (560 px), an entry in `photos.ts`, and a place in `layout.ts`. In development the console names any photograph without a place.
+- **Collections**: rename, reorder or extend the `collections` list. Counts and arrangements follow by themselves.
+- **A new photograph** needs `public/photos/<id>-l.jpg` (up to 2400 px), `-m.jpg` (1280 px) and `-s.jpg` (560 px) and an entry in `photos.ts`. A line in `opening.ts` (light, main color, motif) helps the opening choose well.
 
-## Space
+## The opening
 
-One dark hall, 275 units long, with a polished floor. The visitor's eye is at 0 and the floor at -3.7.
-Each photograph has `[across, height, distance, printed height, turn]` in `layout.ts`. Printed heights run from 1.7
-(intimate, close to the path) to 8.2 (fills the screen). Every collection has small prints near the path and at least one large
-one that the path is aimed at and then swings around, so the scene is composed at each stop and not scattered.
-Fourteen prints have a pool of light on a wall behind them, which gives them a cast shadow. All of them have a reflection and a pool of light on the floor.
+`opening.ts` picks five photographs (four are shown on tall screens). They always come from different collections and never share a
+motif, such as two waterfalls. It prefers one or two wide prints, light and dark together, and no color more than twice.
+The choice stays for the visit (`sessionStorage`). The last fifteen photographs shown are avoided next time (`localStorage`, in the visitor's own browser only).
+The same five are the first arrangement of All, so entering the gallery moves them and swaps nothing.
 
-Order: Landscapes, Nature, Architecture, Cars, Street photography, Still life, Portraits, ending at the photographer.
+## Two ways of looking
 
-## Camera
+- **Cinematic gallery** (first): arrangements of three to six floating prints. The arrows, arrow keys, a swipe or a sideways wheel lead to the next one.
+- **Contact sheet**: two columns on phones, three to five elsewhere, at the original proportions. Changing the view keeps the collection and returns to the photographs last seen.
 
-Three smooth curves over distance (position across, height, and a point nine units ahead to look toward), so the camera
-never jerks. A fourth curve turns scroll into distance and slows down in front of the largest photographs.
-Tall screens narrow the hall, shrink the prints a little and widen the lens.
+## Where prints hang
+
+`compose.ts` works in screen pixels. It tries every order of an arrangement in columns (wide screens) or rows (tall ones), and keeps
+the one with the largest smallest print and no print that takes over. Results always lie between the site's bar and the selector, with space between them,
+at the photographs' own proportions, and are worked out again when the window changes. `hang()` then finds the point in the 3D room, 8 to 11 units away,
+that shows exactly that rectangle. The buttons over the prints use the same rectangles, so pointer, touch and keyboard always match the picture.
 
 ## Selecting a photograph
 
 | Time | What happens |
 | --- | --- |
-| 0 to 1.9 s | The print leaves its place, turns once around its vertical axis, grows steadily and comes to rest facing the visitor. The path is computed in the visitor's own space, on a slight arc. |
-| 0.05 to 1.55 s | The room loses focus and dims. The selected print is drawn after the blur, so it is never softened. |
-| from 1.5 s | Title, description and details arrive one after another. |
+| 0 to 1.3 s | The print leaves its place or its cell, turns once, and comes to rest whole, facing the visitor. |
+| 0.05 to 1.05 s | The room or the sheet loses focus and dims. |
+| from 1 s | Title, description and details arrive. |
 
-Closing hides the words and runs the same film backwards. Scroll is held while a photograph is open and continues from the same pixel.
-Previous and Next turn the print over; the other side is the next photograph, and the room moves to its place behind the blur.
-
-## Type
-
-Bodoni Moda for the headline and titles (italic on hover and closing words), Archivo for everything else. No text covers a selected photograph.
+Previous, Next, the arrow keys, a swipe and the strip of thumbnails turn the print over to another one. Behind the blur the gallery moves to where
+that photograph hangs. Close, Escape or a press beside the photograph puts it back.
 
 ## Performance
 
-- 560 px files first, 1280 px within 30 units, 2400 px only for a selected photograph or the eight that fill the screen. Large files are released afterwards.
-- Photographs are not lit or tone mapped: light only lowers brightness in the gallery, and a selected photograph shows its file's own colors.
-- One blur pass. Resolution steps down by itself if frames run long. Phones start with smaller files and fewer samples.
+- 560 px files first, 1280 px for what is hanging, 2400 px only for a selected photograph. Sharper files are released a few seconds after a print leaves.
+- Nothing is drawn while the prints are out of sight. Resolution steps down by itself if frames run long.
 
 ## Other visitors
 
-Keyboard: Tab walks from photograph to photograph, Enter opens, arrows go to the previous and next, Escape closes.
-With reduced motion, without WebGL or without scripts, the same photographs hang on a plain page (`Exhibition.tsx`), and details open without the flight.
+With reduced motion or without WebGL the same page shows the pictures themselves, with short fades and no flight. Without scripts all photographs are on a plain page (`Exhibition.tsx`).
 
 ## Files
 
-`photos.ts` catalogue, `layout.ts` places and path, `state.ts` selection and its choreography, `textures.ts` loading,
-`FloatingPhotograph.tsx`, `Hall.tsx` environment, `Visitor.tsx` camera and lens, `Collections.tsx` selector, `Detail.tsx` information, `Page.tsx` assembly.
-
-Design aid: open `/photography/#still`, then call `__at(t)` and `__draw()` in the console to see the gallery at scroll position `t` (0 to 1).
+`photos.ts` catalogue, `opening.ts` choice for a visit, `compose.ts` places, `state.ts` what is shown and its choreography, `Page.tsx` assembly and prints' buttons,
+`Dock.tsx` collections, arrows and views, `Sheet.tsx` contact sheet, `Detail.tsx` viewer, `Gallery.tsx`, `FloatingPhotograph.tsx`, `Hall.tsx`, `Visitor.tsx` the 3D room, `textures.ts` loading.
