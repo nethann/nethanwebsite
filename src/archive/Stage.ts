@@ -170,8 +170,12 @@ export class Stage {
   zoom(by: number) { this.goal.zoom = clamp(this.goal.zoom * by, 0.55, 2.6); this.dirty = 4; }
   reset() { const n = this.now; if (!n) return; this.spin = 0; this.touched = false; this.goal.yaw = this.v.yaw = ((this.v.yaw + Math.PI) % (Math.PI * 2)) - Math.PI; Object.assign(this.goal, { yaw: n.yaw, pitch: n.pitch, zoom: 1 }); this.apart(0, true); }
   hold(on: boolean) { this.held = on; if (on) { this.spin = 0; this.touched = true; } }
+  poke() { this.now?.model?.poke?.(); }
+  /** Changes of direction during a quick drag: a few in a row count as a shake. */
+  private turns = 0; private way = 0; private run = 0; private turned = 0;
   drag(dx: number, dy: number, dt: number) {
     const n = this.now; if (!n) return; const g = this.goal;
+    if (dx) { const way = Math.sign(dx); if (way !== this.way) { if (this.run > 40) { this.turns = this.time - this.turned < 0.7 ? this.turns + 1 : 1; this.turned = this.time; } this.way = way; this.run = 0; } this.run += Math.abs(dx); if (this.turns >= 3) { this.turns = 0; n.model?.shake?.(); } }
     g.yaw += dx * 0.0075; g.pitch = clamp(g.pitch + dy * 0.005, 0.02, n.flat ? 0.5 : 1.25); if (n.flat) g.yaw = clamp(g.yaw, -0.95, 0.95); else this.spin = mix(this.spin, (dx * 0.0075) / Math.max(dt, 0.008), 0.4);
     this.dirty = 4;
   }

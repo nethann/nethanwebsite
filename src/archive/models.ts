@@ -16,6 +16,8 @@ export type Model = {
   /** 0 is whole, 1 is taken apart. */
   explode?: (t: number) => void;
   tick?: (time: number, dt: number) => void;
+  /** What a click or tap on the opened object does, and a quick shake from side to side. */
+  poke?: () => void; shake?: () => void;
   /** Names shown while the object is apart. `side` is where the text goes. */
   labels?: { text: string; at: THREE.Object3D }[];
 };
@@ -156,9 +158,65 @@ async function kintsugi(): Promise<Model> {
   const m = await print('kintsugi', 2.9, [filament(0x27331d, 0.62), filament(0xb87543, 0.34, 0.85)], { yaw: 0.3, pitch: 0.34 }), [body, inlay] = m.parts, h = 84.5;
   return { ...m, frame: { ...m.frame, apartY: m.frame.y * 2.15, apartR: m.frame.r * 1.5 }, explode: (t) => { inlay.position.y = ease(t) * h * 1.2; }, labels: [{ text: 'Inlay, copper PLA', at: spot(inlay, 50, h * 0.5) }, { text: 'Body, forest green PLA', at: spot(body, -50, h * 0.5) }] };
 }
-const spot = (on: THREE.Object3D, x: number, y: number) => { const o = new THREE.Object3D(); o.position.set(x, y, 0); on.add(o); return o; };
+const spot = (on: THREE.Object3D, x: number, y: number, z = 0) => { const o = new THREE.Object3D(); o.position.set(x, y, z); on.add(o); return o; };
 const organizer = () => print('organizer', 3.5, [filament(0x4f3a1e, 0.78)], { yaw: 0.55, pitch: 0.5 });
 const bust = () => print('bust', 2.6, [filament(0xcfc3b0, 0.66)], { yaw: 0.35, pitch: 0.1 });
 const pedalboard = () => print('pedalboard', 3.3, [filament(0x2f2d2b, 0.6)], { yaw: 0.6, pitch: 0.42 });
 
-export const models: Record<string, () => Model | Promise<Model>> = { robot, pyramid, aiy, kintsugi, organizer, bust, pedalboard };
+/* ---------- Joe ----------------------------------------------------------------- */
+type Mood = 'calm' | 'giggle' | 'dizzy';
+/** Joe's face on the round screen, redrawn from Nethan's photograph: `t` is seconds, `m` seconds into the mood. */
+function paintJoe(g: CanvasRenderingContext2D, S: number, t: number, mood: Mood, m: number) {
+  const white = '#ffffff', night = '#0b0d20', gaze = Math.sin(t * 0.43) + Math.sin(t * 0.97 + 2), look = mood === 'calm' ? THREE.MathUtils.smoothstep(Math.abs(gaze), 0.7, 1.3) * Math.sign(gaze) : 0;
+  const blink = mood === 'calm' ? 1 - 0.93 * Math.max(0, 1 - Math.abs((t % 3.7) - 3.5) / 0.1) : 1, hop = mood === 'giggle' ? Math.abs(Math.sin(m * 15)) * 0.022 : 0, reel = mood === 'dizzy' ? Math.sin(m * 5) : 0;
+  const dot = (x: number, y: number, rx: number, ry = rx) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+  g.save(); g.scale(S, S); g.fillStyle = night; g.fillRect(0, 0, 1, 1); g.lineCap = g.lineJoin = 'round';
+  // The orange and blue waves along the bottom.
+  for (const [x0, back, front] of [[0, '#8e3418', '#d9562a'], [0.5, '#2f6fae', '#56b3ec']] as const) for (const [color, y, k, v] of [[back, 0.785, 13, 0.9], [front, 0.815, 10, -1.2]] as const) {
+    g.fillStyle = color; g.beginPath(); g.moveTo(x0, 1); for (let i = 0; i <= 20; i++) { const x = x0 + i / 40; g.lineTo(x, y + Math.sin(x * k + t * v + x0 * 4) * 0.011); } g.lineTo(x0 + 0.5, 1); g.fill();
+  }
+  g.fillStyle = white; for (let i = 0; i < 5; i++) { g.globalAlpha = i ? 0.55 : 1; dot(0.44 + i * 0.03, 0.915, i ? 0.007 : 0.012); } g.globalAlpha = 1;
+  g.translate(0.5 + look * 0.012 + reel * 0.03, 0.48 - hop); g.rotate(reel * 0.12);
+  for (const s of [-1, 1]) {
+    g.save(); g.translate(s * 0.2, -0.015);
+    if (mood === 'giggle') { g.strokeStyle = white; g.lineWidth = 0.034; g.beginPath(); g.moveTo(-0.08, 0.04); g.lineTo(0, -0.05); g.lineTo(0.08, 0.04); g.stroke(); }
+    else {
+      g.scale(1, blink); g.fillStyle = white; dot(0, 0, 0.107, 0.13);
+      if (mood === 'dizzy') { g.rotate(s * m * 6); g.strokeStyle = night; g.lineWidth = 0.017; g.beginPath(); for (let a = 0; a < Math.PI * 5; a += 0.2) g.lineTo(Math.cos(a) * a * 0.0053, Math.sin(a) * a * 0.0053); g.stroke(); }
+      else { const x = 0.006 + look * 0.03; g.fillStyle = night; dot(x, 0.012, 0.067, 0.076); g.fillStyle = white; dot(x - 0.018, -0.016, 0.021); dot(x + 0.026, 0.036, 0.01); }
+    }
+    g.restore(); g.fillStyle = '#a45fc0'; dot(s * 0.292, 0.152, 0.052, 0.029);
+  }
+  g.strokeStyle = g.fillStyle = white; g.lineWidth = 0.021; g.beginPath();
+  if (mood === 'giggle') { g.moveTo(-0.085, 0.12); g.quadraticCurveTo(0, 0.135, 0.085, 0.12); g.quadraticCurveTo(0.07, 0.235, 0, 0.235); g.quadraticCurveTo(-0.07, 0.235, -0.085, 0.12); g.fill(); }
+  else if (mood === 'dizzy') { for (let i = 0; i <= 24; i++) g.lineTo((i / 24 - 0.5) * 0.2, 0.165 + Math.sin(i * 0.8 + m * 8) * 0.014); g.stroke(); }
+  else { g.moveTo(-0.077, 0.135); g.quadraticCurveTo(0, 0.235, 0.077, 0.135); g.stroke(); }
+  g.restore();
+}
+async function joe(): Promise<Model> {
+  const orange = filament(0xea5a08, 0.62), white = filament(0xf4f1ea, 0.6), red = filament(0xb3130f, 0.5), brass = metal.brass(), steel = metal.steel();
+  // In the order written by scripts/pack-joe.mjs.
+  const mats: [string, THREE.Material][] = [['shell', orange], ['face', white], ['cradle', white], ['board', new THREE.MeshPhysicalMaterial({ color: 0x0b0c0e, roughness: 0.08, clearcoat: 1 })], ['board', std(0x1f4f86, 0.45, 0.1)], ['board', steel], ['board', std(0x1b1d21, 0.5)], ['board', brass], ['board', std(0xd9d0c0, 0.5)], ['legs', white], ['knobs', red], ['cradle', steel], ['screws', steel], ['face', brass]];
+  const root = new THREE.Group(), k = 2.7 / 90, groups: Record<string, THREE.Group> = {}; root.scale.setScalar(k);
+  (await load('joe')).forEach((g, i) => { const [name, m] = mats[i]; (groups[name] ??= new THREE.Group()).add(mesh(g, m)); });
+  root.add(...Object.values(groups));
+  // The case leans back 20 degrees, and its parts come out along that line.
+  const lean = (20 * Math.PI) / 180, out = new THREE.Vector3(0, Math.sin(lean), Math.cos(lean)), S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d')!;
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const screen = new THREE.Mesh(new THREE.CircleGeometry(19.5, 64), new THREE.MeshBasicMaterial({ map, toneMapped: false })); screen.rotation.x = -lean; screen.position.set(0, 50.68, 20.08).addScaledVector(out, 0.15); groups.board.add(screen);
+  let mood: Mood = 'calm', since = 0, now = 2, drawn = -1; const feel = (m: Mood) => { mood = m; since = now; };
+  const travel: [string, number][] = [['knobs', 104], ['face', 80], ['board', 34], ['cradle', -2], ['shell', -78], ['legs', -78], ['screws', -118]];
+  paintJoe(g, S, 2, 'calm', 0);
+  return {
+    root, frame: { y: 1.22, r: 1.72, apartY: 1.3, apartR: 3.15 }, yaw: 0.5, pitch: 0.12,
+    explode: (t) => { const e = ease(t); for (const [n, d] of travel) groups[n].position.copy(out).multiplyScalar(d * e); groups.legs.position.y -= 26 * e; },
+    tick: (time) => {
+      now = time; const m = time - since; if (mood !== 'calm' && m > (mood === 'giggle' ? 1.6 : 2.6)) mood = 'calm';
+      if (time - drawn < 1 / 30 && time > drawn) return; drawn = time; paintJoe(g, S, time, mood, time - since); map.needsUpdate = true;
+    },
+    poke: () => feel('giggle'), shake: () => feel('dizzy'),
+    labels: [{ text: 'Touchscreen', at: spot(groups.board, -10, 66, 14) }, { text: 'White front', at: spot(groups.face, 34, 74, 16) }, { text: 'Knob', at: spot(groups.knobs, -31.5, 34, 32) }, { text: 'Cradle', at: spot(groups.cradle, -20, 40, 14) }, { text: 'Orange shell', at: spot(groups.shell, -38, 72, -10) }, { text: 'Leg', at: spot(groups.legs, -27, 8, 26) }],
+  };
+}
+
+export const models: Record<string, () => Model | Promise<Model>> = { robot, pyramid, aiy, kintsugi, organizer, bust, pedalboard, joe };

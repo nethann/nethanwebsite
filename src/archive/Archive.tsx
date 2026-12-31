@@ -73,7 +73,7 @@ export function Archive() {
     if (held.current.size === 2) { const [a, b] = [...held.current.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (gap.current) stage.zoom(d / gap.current); gap.current = d; return; }
     stage.drag(dx, dy, dt);
   };
-  const up = (e: P) => { if (!held.current.delete(e.pointerId)) return; gap.current = 0; if (!held.current.size) stage?.hold(false); };
+  const up = (e: P) => { if (!held.current.delete(e.pointerId)) return; gap.current = 0; if (!held.current.size) stage?.hold(false); if (e.type === 'pointerup' && moved.current < 6 && (e.target as Element).closest('.hero')) stage?.poke(); };
   useEffect(() => { const el = root.current, f = (e: WheelEvent) => { if (!stage) return; const t = e.target as Element; if (t.closest('.preview') || (e.ctrlKey && t.closest('.hero'))) { e.preventDefault(); stage.zoom(Math.exp(-e.deltaY * 0.0011)); } }; el.addEventListener('wheel', f, { passive: false }); return () => el.removeEventListener('wheel', f); }, [stage]);
 
   const d = byId[open ?? shown ?? ''];

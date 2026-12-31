@@ -19,7 +19,7 @@ export type Picture = { src: string; alt: string; caption?: string; /** Pixels t
 export type Film = { src: string; poster: string; alt: string; caption?: string };
 export type Exhibit =
   /** An interactive object from models.ts. */
-  | { kind: 'model'; model: 'robot' | 'pyramid' | 'aiy' | 'kintsugi' | 'organizer' | 'bust' | 'pedalboard'; note?: string }
+  | { kind: 'model'; model: 'robot' | 'pyramid' | 'aiy' | 'kintsugi' | 'organizer' | 'bust' | 'pedalboard' | 'joe'; note?: string }
   /** A drawn screen from screens.ts. */
   | { kind: 'screen'; screen: string; note?: string }
   /** One picture, or two standing one behind the other. */
@@ -70,6 +70,20 @@ const film = (name: string, alt: string, caption?: string): Film => ({ src: `${A
 const ILLUSTRATION = 'Illustration of the idea, not a screenshot';
 
 export const projects: Project[] = [
+  {
+    id: 'joe', title: 'Joe', subtitle: 'The AI assistant on my desk', categories: ['electronics', 'software', 'fabrication'], year: '2026',
+    summary: 'A small desk robot that lives inside a 3D-printed retro TV. Say “Hey Joe”, ask for something, and he answers out loud.',
+    overview: 'You say “Hey Joe” and ask for something, and he answers out loud while his animated face reacts on a round touchscreen. He can set timers and reminders, answer questions, and show how much of my Claude and ChatGPT usage I have left. He also has a playful side: he giggles when you poke him and gets dizzy when you shake him. My computer is his brain, so I can keep teaching him new skills without building a new robot.',
+    technologies: ['ESP32', 'Claude', 'Speech recognition', '3D printing'],
+    light: 'slate',
+    exhibit: { kind: 'model', model: 'joe', note: 'The original case model, with his face redrawn from a photograph. Click or tap to poke him, or drag quickly from side to side to shake him.' },
+    architecture: [{ step: 'Hey Joe', detail: 'The robot is the face, ears and voice' }, { step: 'USB cable', detail: 'One cable to my computer' }, { step: 'Speech to text', detail: 'A program on my PC writes down what I said' }, { step: 'Think', detail: 'It does the task, or asks Claude for the answer' }, { step: 'Answer', detail: 'Out loud, while his face reacts' }],
+    process: ['I came up with the idea and chose the designs.', 'I used Claude to help write the code and model the case.', 'I tested him on real hardware.'],
+    parts: ['Waveshare ESP32-S3 board with a 1.46-inch round touchscreen', 'Shell, orange PLA', 'Front, cradle and four legs, white PLA', 'Two knobs, red PLA', 'Six M3 screws and brass inserts'],
+    specs: [['Case', '90 × 66 mm front'], ['Connection', 'One USB cable']],
+    gallery: [pic('joe-front', 'Joe from the front on a desk mat: an orange 3D-printed TV with a cream front, two red knobs and a smiling cartoon face on its round screen', 'Joe on my desk'), pic('joe-side', 'Joe from the side, leaning back on small legs, with a cable running behind him', 'From the side, with his one cable')],
+    links: [{ url: 'https://claude.ai/artifact/N78q36FGFeFRUWWL85Pudg', label: 'See the 3D design' }],
+  },
   {
     id: 'distance-robot', title: 'Distance Sensing Robot', subtitle: 'A small rover that looks where it is going', categories: ['electronics'], year: '2021',
     summary: 'A rover that measures the distance ahead while it drives, and turns left or right before it hits something.',
