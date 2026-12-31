@@ -35,7 +35,8 @@ const explicitIndex = {
             .replace(/href="(\.\.?\/)"/g, 'href="$1index.html"')
             // This build lists the shared styles last; each page's own must win.
             .replace(/(<link[^>]*stylesheet[^>]*>)(\s*)(<link[^>]*\/base-[^>]*>)/, '$3$2$1')
-        : html;
+        // A description that only the preview host reads.
+        : html.replace(/\s*<meta name="claude:search"[^>]*>/, '');
     },
   },
 };

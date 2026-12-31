@@ -125,6 +125,7 @@ html:not(.keys) :is(.back, .row):focus-visible { outline: none; }
 .flow b { display: block; font-weight: 540; } .flow span { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.45; color: #b3aea5; }
 .figures { display: flex; flex-wrap: wrap; gap: 26px; margin-top: clamp(40px, 7vh, 84px); align-items: flex-start; }
 .figures figure { flex: 1 1 330px; max-width: 100%; } .figures :is(img, video) { width: 100%; max-height: 76vh; object-fit: contain; object-position: left; background: none; } .figures figure:only-child { max-width: 980px; }
+.figures .heard { width: auto; }
 .figures .diagram img { background: #eceded; padding: 14px; object-position: center; }
 .figures figcaption { margin-top: 10px; font-size: 14px; color: var(--soft); max-width: 60ch; }
 .turnover { display: flex; justify-content: space-between; gap: 30px; margin-top: clamp(50px, 9vh, 110px); padding-top: 22px; border-top: 1px solid var(--hair); }

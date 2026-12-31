@@ -8,7 +8,7 @@ import type { Stage } from './Stage';
 const Part = ({ name, children, wide }: { name: string; children: ReactNode; wide?: boolean }) => <section className={wide ? 'part wide' : 'part'}><h3>{name}</h3><div>{children}</div></section>;
 const Figure = ({ f, still }: { f: Picture | (Film & { film: true }); still: boolean }) => (
   <figure className={'diagram' in f && f.diagram ? 'diagram' : undefined}>
-    {'film' in f ? <video src={asset(f.src)} poster={asset(f.poster)} aria-label={f.alt} controls muted loop playsInline autoPlay={!still} preload="metadata" /> : <img src={asset(f.src)} alt={f.alt} loading="lazy" />}
+    {'film' in f ? <video src={asset(f.src)} poster={asset(f.poster)} aria-label={f.alt} className={f.sound ? "heard" : undefined} controls playsInline muted={!f.sound} loop={!f.sound} autoPlay={!still && !f.sound} preload={f.sound ? 'none' : 'metadata'} /> : <img src={asset(f.src)} alt={f.alt} loading="lazy" />}
     {f.caption && <figcaption>{f.caption}</figcaption>}
   </figure>
 );
